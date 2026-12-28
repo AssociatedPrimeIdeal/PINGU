@@ -128,7 +128,7 @@ class ReviewMixin:
         dialog = QtWidgets.QDialog(self)
         dialog.setWindowTitle("Report sections")
         layout = QtWidgets.QVBoxLayout(dialog)
-        layout.addWidget(QtWidgets.QLabel("Result completeness and data sources are always included."))
+        layout.addWidget(QtWidgets.QLabel("The report always includes result counts and data sources."))
         options = {}
         for key, label in (("metrics", "Metrics"), ("curves", "Flow curves"), ("images", "3D view and selected-plane image"),
                            ("qc", "Processing details and plane placement rules"), ("methods", "Parameters and methods"),
@@ -178,7 +178,7 @@ class ReviewMixin:
         layout.setSpacing(9)
         layout.setSizeConstraint(QtWidgets.QLayout.SetMinimumSize)
         header = QtWidgets.QHBoxLayout()
-        title = QtWidgets.QLabel("Result completeness")
+        title = QtWidgets.QLabel("Quick QC")
         title.setObjectName("completenessTitle")
         header.addWidget(title)
         header.addStretch()
@@ -305,18 +305,18 @@ class ReviewMixin:
     def _update_completeness_button(self, state):
         button = self.stage_qc_button
         status = state["status"]
-        if status == "complete" or self._qc_busy():
+        if status not in {"missing", "failed"} or not self.workspace.data_loaded or self._qc_busy():
             button.hide()
             return
         issues = state["issues"]
         failed = status == "failed"
         count = sum(row["status"] == status for row in issues)
         label = f"{count} {status}" if count else status.capitalize()
-        button.setText(f"QC · {label}")
+        button.setText(f"Quick QC · {label}")
         color = theme_colors(self)["danger"] if failed else interface_accent("review", self)
         button.setStyleSheet(f"color: {color};")
         button.setIcon(interface_icon("incomplete", color))
-        button.setToolTip("Result completeness" + "".join(
+        button.setToolTip("Quick QC" + "".join(
             f"\n{item['title']} — {item['summary']}" for item in issues[:8]))
         button.show()
 
@@ -421,7 +421,7 @@ class ReviewMixin:
                     self.pipeline.generate_segmentation_preprocess_qc(candidate)
                     return build_quality_report(candidate, source_path=source, dependency_signature=key[0])
 
-                report = self._run_modal_task("Result completeness", "Preparing segmentation details…", generate)
+                report = self._run_modal_task("Quick QC", "Preparing segmentation details…", generate)
                 if _quality_state_key(self.workspace) != key:
                     raise RuntimeError("Results changed while preparing the export.")
             else:
@@ -731,10 +731,35 @@ class ReviewMixin:
         config = self._rendering_kwargs()
         config['rotate_dynamic_video'] = True
         available = available_video_jobs(self.workspace)
-        signature = video_config_signature(config)
+        from pingu.ui.display.video import PathlineVideoSampling, timed_pathlines
+        if 'pathlines' in available and timed_pathlines(self.workspace, visible_only=False):
+            dialog = QtWidgets.QDialog(self)
+            dialog.setWindowTitle("QC Videos (MP4)")
+            layout = QtWidgets.QVBoxLayout(dialog)
+            sampling = PathlineVideoSampling()
+            layout.addWidget(sampling)
+            summary = QtWidgets.QLabel()
+            def update_summary():
+                summary.setText(f"Pathlines only · {config['fps'] * sampling.value():g} fps")
+            sampling.interpolate.toggled.connect(update_summary)
+            sampling.factor.valueChanged.connect(update_summary)
+            update_summary()
+            layout.addWidget(summary)
+            buttons = SemanticButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
+            buttons.accepted.connect(dialog.accept)
+            buttons.rejected.connect(dialog.reject)
+            layout.addWidget(buttons)
+            try:
+                if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+                    return
+                if sampling.value() > 1:
+                    config['pathline_interpolation'] = sampling.value()
+            finally:
+                dialog.deleteLater()
         records = {r['family']: r for r in report_video_records(self.workspace)}
         needed = [key for key in available if records.get(key, {}).get('validity') != 'current'
-                  or records[key].get('config_signature') != signature or records[key].get('browser_error')]
+                  or records[key].get('config_signature') != video_config_signature(config, family=key)
+                  or records[key].get('browser_error')]
         if needed:
             config['qc_families'] = needed
             workspace = self.workspace.copy_for_task()

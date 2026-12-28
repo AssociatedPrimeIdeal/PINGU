@@ -619,7 +619,7 @@ class StreamlineParams:
     integration_step_mm: Optional[float] = None
     integration_backend: str = "auto"
     display_style: str = "lines"
-    tube_diameter_voxels: float = .10
+    tube_diameter_voxels: float = .18
     display_min_speed_cm_s: float = 0.0
     line_width: float = 1.0
 
@@ -644,7 +644,7 @@ class StreamlineParams:
     pathline_trail_duration_ms: float = 100.0
     pathline_trail_length_mm: float = 0.0
     pathline_visible_seed_fraction: float = .10
-    pathline_head_style: str = 'dot'
+    pathline_head_style: str = 'sphere'
     pathline_arrow_length_mm: float = 3.0
 
     def render_tube_radius(self, spacing):
@@ -716,7 +716,7 @@ class StreamlineParams:
             integration_step_mm=optional_step("integration_step_mm"),
             integration_backend=str(d.get("integration_backend", "auto")),
             display_style=str(d.get("display_style", "lines")),
-            tube_diameter_voxels=max(.001, float(d.get("tube_diameter_voxels", .10))),
+            tube_diameter_voxels=max(.001, float(d.get("tube_diameter_voxels", .18))),
             display_min_speed_cm_s=max(0., float(d.get("display_min_speed_cm_s", 0.0))),
             line_width=max(.25, float(d.get("line_width", 1.0))),
             pathline_seed_ratio=float(d.get("pathline_seed_ratio", d.get("seed_ratio", 0.2))),
@@ -740,7 +740,7 @@ class StreamlineParams:
             pathline_trail_duration_ms=max(.001, float(d.get("pathline_trail_duration_ms", 100.0))),
             pathline_trail_length_mm=max(0., float(d.get('pathline_trail_length_mm', 0.0))),
             pathline_visible_seed_fraction=min(1., max(.001, float(d.get('pathline_visible_seed_fraction', .10)))),
-            pathline_head_style='arrow' if d.get('pathline_head_style') == 'arrow' else 'dot',
+            pathline_head_style=(d['pathline_head_style'] if d.get('pathline_head_style') in ('dot', 'arrow', 'sphere') else 'sphere'),
             pathline_arrow_length_mm=max(.01, float(d.get('pathline_arrow_length_mm', 3.0))),
         )
 

@@ -1,0 +1,58 @@
+.shell:has(.literature){max-width:1310px}
+#content:has(.literature){background:transparent;border:0;padding:0}
+.literature{display:grid;grid-template-columns:minmax(212px,23%) minmax(0,1fr);gap:32px;align-items:start}
+.literature nav{position:sticky;top:var(--reading-top,112px);border-right:1px solid #d3e0ec;padding-right:15px;max-height:calc(100vh - var(--reading-top,112px) - 12px);overflow:auto}
+.literature nav a{display:flex;align-items:center;justify-content:space-between;gap:8px;border-left:3px solid transparent;border-radius:0 6px 6px 0;line-height:1.45;font-weight:500;color:#234362;padding:10px 12px;text-decoration:none;font-size:15px}
+.literature nav a span{color:#547491;font-variant-numeric:tabular-nums;font-size:13px}
+.literature nav a:hover{background:#eaf1f7}
+.literature nav a[aria-current]{background:#deedff;border-color:#1262a7;color:#0a558e;font-weight:650}
+.literature>select{display:none}
+.literature article{min-width:0;border:1px solid var(--line);background:#fff;padding:24px 34px;border-radius:10px}
+.literature article h1{font-size:26px;line-height:1.3;margin:0 0 1em;letter-spacing:-.02em}
+.literature article h2{font-size:18px;margin:0;color:#143f65;border-bottom:2px solid #c9dce9;padding:0 0 8px}
+.literature .paper-section{margin:0;padding:0}
+.literature .paper-section+.paper-section{margin-top:24px}
+.literature .paper-section ol{padding:0;list-style:none;margin:0}
+.literature .citation{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:18px 0;margin:0;overflow-wrap:anywhere}
+.literature .citation+.citation{border-top:1px solid #e1eaf2}
+.paper-number{font:500 14px/1.65 ui-monospace,Consolas,monospace;color:#5a7690}
+.literature a.paper-title{font-size:17px;font-weight:620;line-height:1.45;text-decoration:none;color:#104875}
+.literature a:hover{text-decoration:underline}
+.literature .byline{font-size:14px;color:#526a80;line-height:1.48;margin:5px 0}
+.literature .paper-use{font-size:15px;line-height:1.5;color:#233b52;margin:7px 0}
+.paper-links{display:flex;gap:5px 14px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.paper-links a{text-decoration:none}
+.paper-links .paper-doi{margin-right:auto;color:#195e93}
+.fn.call-doc .related{float:right;font-size:14px;margin:0 0 6px 12px;font-weight:500;text-decoration:none}
+.fn.call-doc .related:hover{text-decoration:underline}
+.fn.call-doc .tree-label .purpose-short{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px/1.5 system-ui;color:#506d85;padding-top:1px}
+.fn.call-doc .api-fold .tree-label a{padding-top:7px;padding-bottom:7px}
+.fn.call-doc .purpose{clear:both;margin:10px 0 16px;line-height:1.6}
+.fn.call-doc .purpose .what{font-size:17px;font-weight:600;color:#123d5e;line-height:1.55;margin:0 0 6px}
+.fn.call-doc .purpose p{margin:5px 0;font-size:15px}
+.fn.call-doc .purpose p code{font-size:14px;white-space:normal}
+.fn.call-doc .purpose .outcome{color:#39556c}
+.fn.call-doc .purpose .outcome b{font-weight:600;color:#193f60}
+.fn.call-doc .source-return{font-size:14px;margin-top:.8em}
+@media(max-width:900px){
+ .literature{grid-template-columns:minmax(0,1fr);gap:12px}
+ .literature nav{display:none}
+ .literature>select{display:block;width:100%;max-width:100%;border:1px solid #c9dce9;border-radius:6px;font:500 15px system-ui;padding:10px;background:white;color:#153e64}
+ .literature article{padding:18px}
+ .literature article h1{font-size:21px}
+ .literature .citation{grid-template-columns:20px minmax(0,1fr);gap:6px}
+ .literature a.paper-title{font-size:15px}
+ .literature .byline{font-size:13px}
+ .literature .paper-use{font-size:14px}
+ .literature .paper-number{font-size:12px}
+ .fn.call-doc .related{font-size:13px}
+}
+@media(max-width:630px){
+ #panels{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+ #panels>a{font-size:12px;flex-shrink:0}
+ #panels #toggleDiagram{flex-shrink:0}
+ .fn.call-doc .related{float:none;display:block;margin:0 0 8px}
+ .fn.call-doc .purpose .what{font-size:16px}
+ .fn.call-doc .purpose p{font-size:14px}
+}
+@media(max-width:390px){#panels{gap:7px;padding-inline:9px}#panels>a{font-size:clamp(10px,3.12vw,12px)}}

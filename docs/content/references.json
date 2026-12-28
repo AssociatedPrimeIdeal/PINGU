@@ -1,0 +1,828 @@
+{
+  "categories": [
+    {
+      "id": "practice",
+      "name": [
+        "采集、测量与质控",
+        "Acquisition, measurement & QC"
+      ]
+    },
+    {
+      "id": "phase",
+      "name": [
+        "背景校正与去噪",
+        "Background correction & noise"
+      ]
+    },
+    {
+      "id": "unwrap",
+      "name": [
+        "相位解缠与双 VENC",
+        "Unwrapping & dual VENC"
+      ]
+    },
+    {
+      "id": "geometry",
+      "name": [
+        "分割、骨架与平滑",
+        "Segmentation & centerlines"
+      ]
+    },
+    {
+      "id": "flow",
+      "name": [
+        "流量、壁面剪切与脉搏波",
+        "Flow, wall shear & pulse waves"
+      ]
+    },
+    {
+      "id": "pressure",
+      "name": [
+        "相对压力与压差",
+        "Pressure & pressure differences"
+      ]
+    },
+    {
+      "id": "energy",
+      "name": [
+        "湍流、耗散与涡旋",
+        "Turbulence, dissipation & vortices"
+      ]
+    },
+    {
+      "id": "visual",
+      "name": [
+        "流线与粒子路径线",
+        "Streamlines & pathlines"
+      ]
+    }
+  ],
+  "papers": [
+    {
+      "id": "consensus",
+      "category": "practice",
+      "topics": [
+        "input",
+        "dicom",
+        "placement",
+        "flow",
+        "edit",
+        "quality",
+        "reports",
+        "stream",
+        "particles"
+      ],
+      "title": "4D Flow cardiovascular magnetic resonance consensus statement: 2023 update",
+      "authors": [
+        "Bissell MM",
+        "Raimondi F",
+        "Ait Ali L",
+        "Allen BD",
+        "Barker AJ",
+        "Bolger A",
+        "Burris N",
+        "Carhäll CJ",
+        "Collins JD",
+        "Ebbers T",
+        "Francois CJ",
+        "Frydrychowicz A",
+        "Garg P",
+        "Geiger J",
+        "Ha H",
+        "Hennemuth A",
+        "Hope MD",
+        "Hsiao A",
+        "Johnson K",
+        "Kozerke S",
+        "Ma LE",
+        "Markl M",
+        "Martins D",
+        "Messina M",
+        "Oechtering TH",
+        "van Ooij P",
+        "Rigsby C",
+        "Rodriguez-Palomares J",
+        "Roest AAW",
+        "Roldán-Alzate A",
+        "Schnell S",
+        "Sotelo J",
+        "Stuber M",
+        "Syed AB",
+        "Töger J",
+        "van der Geest R",
+        "Westenberg J",
+        "Zhong L",
+        "Zhong Y",
+        "Wieben O",
+        "Dyverfeldt P"
+      ],
+      "journal": "Journal of Cardiovascular Magnetic Resonance",
+      "year": 2023,
+      "volume": "25(1)",
+      "pages": "40",
+      "note": [
+        "4D Flow CMR 采集、测量平面、流量分析与结果复核的共识。",
+        "Consensus guidance on acquisition, plane selection, flow analysis and review in 4D flow CMR."
+      ],
+      "doi": "10.1186/s12968-023-00942-z"
+    },
+    {
+      "id": "quality",
+      "category": "practice",
+      "topics": [
+        "quality",
+        "input",
+        "flow",
+        "placement",
+        "reports"
+      ],
+      "title": "Quality Control for 4D Flow MR Imaging",
+      "authors": [
+        "Isoda H",
+        "Fukuyama A"
+      ],
+      "journal": "Magnetic Resonance in Medical Sciences",
+      "year": 2022,
+      "volume": "21(2)",
+      "pages": "278–292",
+      "note": [
+        "检查编码速度、背景偏差和流量一致性。",
+        "Quality checks for velocity encoding, background offsets and flow consistency."
+      ],
+      "doi": "10.2463/mrms.rev.2021-0165"
+    },
+    {
+      "id": "arto",
+      "category": "phase",
+      "topics": [
+        "bgc"
+      ],
+      "title": "A method to correct background phase offset for phase‐contrast MRI in the presence of steady flow and spatial wrap‐around artifact",
+      "authors": [
+        "Pruitt AA",
+        "Jin N",
+        "Liu Y",
+        "Simonetti OP",
+        "Ahmad R"
+      ],
+      "journal": "Magnetic Resonance in Medicine",
+      "year": 2019,
+      "volume": "81(4)",
+      "pages": "2424–2438",
+      "note": [
+        "WRLS + ARTO 背景拟合中稳态血流和空间卷褶的处理。",
+        "Background fitting with WRLS and ARTO in the presence of steady flow and spatial wrap-around."
+      ],
+      "doi": "10.1002/mrm.27572"
+    },
+    {
+      "id": "msac",
+      "category": "phase",
+      "topics": [
+        "bgc"
+      ],
+      "title": "Fully automated background phase correction using M‐estimate SAmple consensus (MSAC)—Application to 2D and 4D flow",
+      "authors": [
+        "Fischer C",
+        "Wetzl J",
+        "Schaeffter T",
+        "Giese D"
+      ],
+      "journal": "Magnetic Resonance in Medicine",
+      "year": 2022,
+      "volume": "88(6)",
+      "pages": "2709–2717",
+      "note": [
+        "MSAC 自动识别静止组织并拟合背景相位。",
+        "MSAC for automatic stationary tissue selection and background fitting."
+      ],
+      "doi": "10.1002/mrm.29363"
+    },
+    {
+      "id": "bock",
+      "category": "phase",
+      "topics": [
+        "noise",
+        "display"
+      ],
+      "title": "Optimized pre-processing of time-resolved 2D and 3D phase contrast MRI data",
+      "authors": [
+        "Bock J",
+        "Kreher BW",
+        "Hennig J",
+        "Markl M"
+      ],
+      "journal": "Proceedings of the 15th Annual Meeting of ISMRM, Berlin",
+      "year": 2007,
+      "volume": "",
+      "pages": "3138",
+      "note": [
+        "幅度加权 PC-MRA 和噪声筛选。具体门限见 PINGU 的参数设置。",
+        "Magnitude-weighted PC-MRA and noise screening. Thresholds are set in PINGU."
+      ],
+      "url": "https://cds.ismrm.org/protected/07MProceedings/PDFfiles/03138.pdf"
+    },
+    {
+      "id": "lap4d",
+      "category": "unwrap",
+      "topics": [
+        "unwrap"
+      ],
+      "title": "Phase unwrapping in 4D MR flow with a 4D single-step laplacian algorithm",
+      "authors": [
+        "Loecher M",
+        "Schrauben E",
+        "Johnson KM",
+        "Wieben O"
+      ],
+      "journal": "Journal of Magnetic Resonance Imaging",
+      "year": 2016,
+      "volume": "43(4)",
+      "pages": "833–842",
+      "note": [
+        "Laplacian 4D 利用空间和时间连续性恢复相位。",
+        "Laplacian 4D uses spatial and temporal continuity to unwrap phase."
+      ],
+      "doi": "10.1002/jmri.25045"
+    },
+    {
+      "id": "graphcut",
+      "category": "unwrap",
+      "topics": [
+        "unwrap"
+      ],
+      "title": "Phase Unwrapping via Graph Cuts",
+      "authors": [
+        "Bioucas-Dias JM",
+        "Valadão G"
+      ],
+      "journal": "IEEE Transactions on Image Processing",
+      "year": 2007,
+      "volume": "16(3)",
+      "pages": "698–709",
+      "note": [
+        "Graph-cut 3D 采用的 PUMA 图割方法。",
+        "The PUMA graph-cut method used in Graph-cut 3D."
+      ],
+      "doi": "10.1109/TIP.2006.888351"
+    },
+    {
+      "id": "unwrap2d",
+      "category": "unwrap",
+      "topics": [
+        "unwrap"
+      ],
+      "title": "Fast two-dimensional phase-unwrapping algorithm based on sorting by reliability following a noncontinuous path",
+      "authors": [
+        "Herráez MA",
+        "Burton DR",
+        "Lalor MJ",
+        "Gdeisat MA"
+      ],
+      "journal": "Applied Optics",
+      "year": 2002,
+      "volume": "41(35)",
+      "pages": "7437–7444",
+      "note": [
+        "NPRS 调用的相位解缠算法所依据的二维可靠度排序方法。",
+        "Reliability sorting in two dimensions, the basis of the unwrapping routine used within NPRS."
+      ],
+      "doi": "10.1364/AO.41.007437"
+    },
+    {
+      "id": "unwrap3d",
+      "category": "unwrap",
+      "topics": [
+        "unwrap"
+      ],
+      "title": "Fast and robust three-dimensional best path phase unwrapping algorithm",
+      "authors": [
+        "Abdul-Rahman HS",
+        "Gdeisat MA",
+        "Burton DR",
+        "Lalor MJ",
+        "Lilley F",
+        "Moore CJ"
+      ],
+      "journal": "Applied Optics",
+      "year": 2007,
+      "volume": "46(26)",
+      "pages": "6623–6635",
+      "note": [
+        "NPRS 中逐时相三维解缠的最佳路径算法。",
+        "Three-dimensional best-path unwrapping within each phase of NPRS."
+      ],
+      "doi": "10.1364/AO.46.006623"
+    },
+    {
+      "id": "pudip",
+      "category": "unwrap",
+      "topics": [
+        "unwrap"
+      ],
+      "title": "Unsupervised and Segmentation-Free Phase Unwrapping for 4D Flow MRI Using Deep Image Prior",
+      "authors": [
+        "Ren Y",
+        "Zhou Z",
+        "Hu P"
+      ],
+      "journal": "MICCAI 2026",
+      "year": 2026,
+      "volume": "",
+      "pages": "615–624",
+      "note": [
+        "PUDIP-Flow 的单次扫描深度图像先验解缠方法。",
+        "Single-scan phase unwrapping with a deep image prior in PUDIP-Flow."
+      ],
+      "doi": "10.1007/978-3-032-38179-8_59"
+    },
+    {
+      "id": "carrillo",
+      "category": "unwrap",
+      "topics": [
+        "unwrap",
+        "input"
+      ],
+      "title": "Optimal Dual-VENC Unwrapping in Phase-Contrast MRI",
+      "authors": [
+        "Carrillo H",
+        "Osses A",
+        "Uribe S",
+        "Bertoglio C"
+      ],
+      "journal": "IEEE Transactions on Medical Imaging",
+      "year": 2019,
+      "volume": "38(5)",
+      "pages": "1263–1270",
+      "note": [
+        "双 VENC 的最优解缠与速度匹配。",
+        "Optimal dual-VENC unwrapping and velocity matching."
+      ],
+      "doi": "10.1109/TMI.2018.2882553"
+    },
+    {
+      "id": "brunatova",
+      "category": "unwrap",
+      "topics": [
+        "unwrap",
+        "input"
+      ],
+      "title": "Denoising of dual‐VENC PC‐MRI with large high/low VENC ratios",
+      "authors": [
+        "Brunátová J",
+        "Löcke M",
+        "Uribe S",
+        "Bertoglio C"
+      ],
+      "journal": "Magnetic Resonance in Medicine",
+      "year": 2025,
+      "volume": "93(1)",
+      "pages": "353–368",
+      "note": [
+        "高、低 VENC 的比值较大时如何降低速度噪声。",
+        "Dual-VENC denoising at large high-to-low VENC ratios."
+      ],
+      "doi": "10.1002/mrm.30278"
+    },
+    {
+      "id": "nnunet",
+      "category": "geometry",
+      "topics": [
+        "segment"
+      ],
+      "title": "nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation",
+      "authors": [
+        "Isensee F",
+        "Jaeger PF",
+        "Kohl SAA",
+        "Petersen J",
+        "Maier-Hein KH"
+      ],
+      "journal": "Nature Methods",
+      "year": 2021,
+      "volume": "18(2)",
+      "pages": "203–211",
+      "note": [
+        "nnU-Net 自配置分割框架。PINGU 的联合模型和标签集由项目定义。",
+        "Self-configuring nnU-Net framework. PINGU defines its joint model and labels separately."
+      ],
+      "doi": "10.1038/s41592-020-01008-z"
+    },
+    {
+      "id": "lee",
+      "category": "geometry",
+      "topics": [
+        "skeleton"
+      ],
+      "title": "Building Skeleton Models via 3-D Medial Surface Axis Thinning Algorithms",
+      "authors": [
+        "Lee TC",
+        "Kashyap RL",
+        "Chu CN"
+      ],
+      "journal": "CVGIP: Graphical Models and Image Processing",
+      "year": 1994,
+      "volume": "56(6)",
+      "pages": "462–478",
+      "note": [
+        "三维细化与骨架提取。",
+        "Three-dimensional thinning and skeleton extraction."
+      ],
+      "doi": "10.1006/cgip.1994.1042"
+    },
+    {
+      "id": "local",
+      "category": "geometry",
+      "topics": [
+        "smooth"
+      ],
+      "title": "Robust Locally Weighted Regression and Smoothing Scatterplots",
+      "authors": [
+        "Cleveland WS"
+      ],
+      "journal": "Journal of the American Statistical Association",
+      "year": 1979,
+      "volume": "74(368)",
+      "pages": "829–836",
+      "note": [
+        "局部加权回归。PINGU 根据管腔半径设置拟合窗口并限制中心线位移。",
+        "Locally weighted regression. PINGU uses the lumen radius to set the fitting window and limits centerline displacement."
+      ],
+      "doi": "10.1080/01621459.1979.10481038"
+    },
+    {
+      "id": "savgol",
+      "category": "geometry",
+      "topics": [
+        "smooth"
+      ],
+      "title": "Smoothing and Differentiation of Data by Simplified Least Squares Procedures",
+      "authors": [
+        "Savitzky A",
+        "Golay MJE"
+      ],
+      "journal": "Analytical Chemistry",
+      "year": 1964,
+      "volume": "36(8)",
+      "pages": "1627–1639",
+      "note": [
+        "Savitzky–Golay 滑动窗口多项式平滑。",
+        "Sliding-window polynomial smoothing with the Savitzky–Golay filter."
+      ],
+      "doi": "10.1021/ac60214a047"
+    },
+    {
+      "id": "stalder",
+      "category": "flow",
+      "topics": [
+        "flow",
+        "placement",
+        "edit",
+        "wss"
+      ],
+      "title": "Quantitative 2D and 3D phase contrast MRI: Optimized analysis of blood flow and vessel wall parameters",
+      "authors": [
+        "Stalder AF",
+        "Russe MF",
+        "Frydrychowicz A",
+        "Bock J",
+        "Hennig J",
+        "Markl M"
+      ],
+      "journal": "Magnetic Resonance in Medicine",
+      "year": 2008,
+      "volume": "60(5)",
+      "pages": "1218–1231",
+      "note": [
+        "切面流量和血管壁参数的估计。",
+        "Estimation of through-plane flow and vessel wall parameters."
+      ],
+      "doi": "10.1002/mrm.21778"
+    },
+    {
+      "id": "taubin",
+      "category": "flow",
+      "topics": [
+        "wss"
+      ],
+      "title": "A signal processing approach to fair surface design",
+      "authors": [
+        "Taubin G"
+      ],
+      "journal": "Proceedings of SIGGRAPH ’95",
+      "year": 1995,
+      "volume": "",
+      "pages": "351–358",
+      "note": [
+        "血管壁三角网格的表面平滑。",
+        "Surface smoothing for the vessel wall mesh."
+      ],
+      "doi": "10.1145/218380.218473"
+    },
+    {
+      "id": "petersson",
+      "category": "flow",
+      "topics": [
+        "wss"
+      ],
+      "title": "Assessment of the accuracy of MRI wall shear stress estimation using numerical simulations",
+      "authors": [
+        "Petersson S",
+        "Dyverfeldt P",
+        "Ebbers T"
+      ],
+      "journal": "Journal of Magnetic Resonance Imaging",
+      "year": 2012,
+      "volume": "36(1)",
+      "pages": "128–138",
+      "note": [
+        "空间分辨率和壁面定位误差对 WSS 估计的影响。",
+        "Sensitivity of WSS estimates to resolution and wall localization."
+      ],
+      "doi": "10.1002/jmri.23610"
+    },
+    {
+      "id": "pwv",
+      "category": "flow",
+      "topics": [
+        "pwv"
+      ],
+      "title": "Review of MRI-based measurements of pulse wave velocity: a biomarker of arterial stiffness",
+      "authors": [
+        "Wentland AL",
+        "Grist TM",
+        "Wieben O"
+      ],
+      "journal": "Cardiovascular Diagnosis and Therapy",
+      "year": 2014,
+      "volume": "4(2)",
+      "pages": "193–206",
+      "note": [
+        "MRI 脉搏波速度与传播时间测量方法综述。",
+        "Review of MRI pulse wave velocity and transit-time measurements."
+      ],
+      "doi": "10.3978/j.issn.2223-3652.2014.03.04"
+    },
+    {
+      "id": "ebbers",
+      "category": "pressure",
+      "topics": [
+        "pressure"
+      ],
+      "title": "Improving computation of cardiovascular relative pressure fields from velocity MRI",
+      "authors": [
+        "Ebbers T",
+        "Farnebäck G"
+      ],
+      "journal": "Journal of Magnetic Resonance Imaging",
+      "year": 2009,
+      "volume": "30(1)",
+      "pages": "54–61",
+      "note": [
+        "在血管域内由速度场求解相对压力的压力泊松方程法（PPE）。",
+        "Pressure Poisson equation (PPE) for relative pressure reconstruction from velocity fields."
+      ],
+      "doi": "10.1002/jmri.21775"
+    },
+    {
+      "id": "svihlova",
+      "category": "pressure",
+      "topics": [
+        "pressure"
+      ],
+      "title": "Determination of pressure data from velocity data with a view toward its application in cardiovascular mechanics. Part 1. Theoretical considerations",
+      "authors": [
+        "Švihlová H",
+        "Hron J",
+        "Málek J",
+        "Rajagopal KR",
+        "Rajagopal K"
+      ],
+      "journal": "International Journal of Engineering Science",
+      "year": 2016,
+      "volume": "105",
+      "pages": "108–127",
+      "note": [
+        "由速度恢复压力的辅助 Stokes 问题（STE）。",
+        "Auxiliary Stokes problem for pressure recovery (STE)."
+      ],
+      "doi": "10.1016/j.ijengsci.2015.11.002"
+    },
+    {
+      "id": "nolte",
+      "category": "pressure",
+      "topics": [
+        "pressure",
+        "phantoms"
+      ],
+      "title": "Validation of 4D Flow based relative pressure maps in aortic flows",
+      "authors": [
+        "Nolte D",
+        "Urbina J",
+        "Sotelo J",
+        "Sok L",
+        "Montalba C",
+        "Valverde I",
+        "Osses A",
+        "Uribe S",
+        "Bertoglio C"
+      ],
+      "journal": "Medical Image Analysis",
+      "year": 2021,
+      "volume": "74",
+      "pages": "102195",
+      "note": [
+        "主动脉流动中 PPE 与 STE 对分辨率、分割和噪声的敏感性。",
+        "Effects of resolution, segmentation and noise on PPE and STE in aortic flow."
+      ],
+      "doi": "10.1016/j.media.2021.102195"
+    },
+    {
+      "id": "werp",
+      "category": "pressure",
+      "topics": [
+        "pressure"
+      ],
+      "title": "Non-invasive pressure difference estimation from PC-MRI using the work-energy equation",
+      "authors": [
+        "Donati F",
+        "Figueroa CA",
+        "Smith NP",
+        "Lamata P",
+        "Nordsletten DA"
+      ],
+      "journal": "Medical Image Analysis",
+      "year": 2015,
+      "volume": "26(1)",
+      "pages": "159–172",
+      "note": [
+        "功与能量平衡压差估计。PINGU 的对流压差仅使用动能通量项。",
+        "Work–energy pressure differences. PINGU’s convective estimate uses only the kinetic energy flux term."
+      ],
+      "doi": "10.1016/j.media.2015.08.012"
+    },
+    {
+      "id": "bern",
+      "category": "pressure",
+      "topics": [
+        "pressure"
+      ],
+      "title": "Beyond Bernoulli: Improving the Accuracy and Precision of Noninvasive Estimation of Peak Pressure Drops",
+      "authors": [
+        "Donati F",
+        "Myerson S",
+        "Bissell MM",
+        "Smith NP",
+        "Neubauer S",
+        "Monaghan MJ",
+        "Nordsletten DA",
+        "Lamata P"
+      ],
+      "journal": "Circulation: Cardiovascular Imaging",
+      "year": 2017,
+      "volume": "10(1)",
+      "pages": "e005207",
+      "note": [
+        "截面速度分布和峰值速度近似对压差估计的影响。",
+        "How velocity profiles and peak-velocity approximations affect pressure drop estimates."
+      ],
+      "doi": "10.1161/CIRCIMAGING.116.005207"
+    },
+    {
+      "id": "vwerp",
+      "category": "pressure",
+      "topics": [
+        "pressure"
+      ],
+      "title": "Estimation of Cardiovascular Relative Pressure Using Virtual Work-Energy",
+      "authors": [
+        "Marlevi D",
+        "Ruijsink B",
+        "Balmus M",
+        "Dillon-Murphy D",
+        "Fovargue D",
+        "Pushparajah K",
+        "Bertoglio C",
+        "Colarieti-Tosti M",
+        "Larsson M",
+        "Lamata P",
+        "Figueroa CA",
+        "Razavi R",
+        "Nordsletten DA"
+      ],
+      "journal": "Scientific Reports",
+      "year": 2019,
+      "volume": "9(1)",
+      "pages": "1375",
+      "note": [
+        "虚功法（vWERP）的理论依据。局部虚功法为单独的实验实现。",
+        "Virtual work–energy formulation (vWERP). The local variant is a separate experimental implementation."
+      ],
+      "doi": "10.1038/s41598-018-37714-0"
+    },
+    {
+      "id": "tke",
+      "category": "energy",
+      "topics": [
+        "tke"
+      ],
+      "title": "Quantification of intravoxel velocity standard deviation and turbulence intensity by generalizing phase‐contrast MRI",
+      "authors": [
+        "Dyverfeldt P",
+        "Sigfridsson A",
+        "Kvitting JPE",
+        "Ebbers T"
+      ],
+      "journal": "Magnetic Resonance in Medicine",
+      "year": 2006,
+      "volume": "56(4)",
+      "pages": "850–858",
+      "note": [
+        "由相位对比信号估计体素内速度离散度和湍流强度。",
+        "Intravoxel velocity dispersion and turbulence intensity from phase-contrast signals."
+      ],
+      "doi": "10.1002/mrm.21022"
+    },
+    {
+      "id": "diss",
+      "category": "energy",
+      "topics": [
+        "dissipation"
+      ],
+      "title": "Viscous energy loss in the presence of abnormal aortic flow",
+      "authors": [
+        "Barker AJ",
+        "van Ooij P",
+        "Bandi K",
+        "Garcia J",
+        "Albaghdadi M",
+        "McCarthy P",
+        "Bonow RO",
+        "Carr J",
+        "Collins J",
+        "Malaisrie SC",
+        "Markl M"
+      ],
+      "journal": "Magnetic Resonance in Medicine",
+      "year": 2014,
+      "volume": "72(3)",
+      "pages": "620–628",
+      "note": [
+        "用速度梯度估计主动脉血流的黏性耗散。",
+        "Viscous energy loss in aortic blood flow from velocity gradients."
+      ],
+      "doi": "10.1002/mrm.24962"
+    },
+    {
+      "id": "zhou",
+      "category": "energy",
+      "topics": [
+        "vortex"
+      ],
+      "title": "Mechanisms for generating coherent packets of hairpin vortices in channel flow",
+      "authors": [
+        "Zhou J",
+        "Adrian RJ",
+        "Balachandar S",
+        "Kendall TM"
+      ],
+      "journal": "Journal of Fluid Mechanics",
+      "year": 1999,
+      "volume": "387",
+      "pages": "353–396",
+      "note": [
+        "基于速度梯度特征值的旋转强度判据。",
+        "Swirling strength from the eigenvalues of the velocity gradient."
+      ],
+      "doi": "10.1017/S002211209900467X"
+    },
+    {
+      "id": "wigstrom",
+      "category": "visual",
+      "topics": [
+        "particles",
+        "stream",
+        "videos"
+      ],
+      "title": "Particle trace visualization of intracardiac flow using time-resolved 3D phase contrast MRI",
+      "authors": [
+        "Wigström L",
+        "Ebbers T",
+        "Fyrenius A",
+        "Karlsson M",
+        "Engvall J",
+        "Wranne B",
+        "Bolger AF"
+      ],
+      "journal": "Magnetic Resonance in Medicine",
+      "year": 1999,
+      "volume": "41(4)",
+      "pages": "793–799",
+      "note": [
+        "基于时变三维速度场的粒子追踪，可与单时相流线对照。",
+        "Particle tracing through a time-dependent velocity field for comparison with single-phase streamlines."
+      ],
+      "doi": "10.1002/(SICI)1522-2594(199904)41:4<793::AID-MRM19>3.0.CO;2-2"
+    }
+  ]
+}

@@ -18,7 +18,7 @@ FLOW_HELP = {
     'max_steps': 'Maximum integration steps for a trajectory. Increasing it can extend trajectories until another stopping condition is reached, at increased computation cost.',
     'terminal_speed': 'Stop integration when velocity falls below this threshold, in metres per second (m/s). This changes the generated trajectories. It differs from the display-only speed threshold in cm/s.',
     'display_style': 'Voxel-scaled tubes use a diameter relative to the smallest voxel spacing. Screen lines use pixels. Fixed-mm tubes retain their saved physical radius.',
-    'tube_diameter_voxels': 'Tube diameter divided by the smallest native voxel spacing. The default is 0.10 voxel.',
+    'tube_diameter_voxels': 'Tube diameter divided by the smallest native voxel spacing. The default is 0.18 voxel.',
     'display_min_speed_cm_s': 'Hide visible segments below this speed, in centimetres per second (cm/s). Zero disables the filter. Existing trajectories are reused; integration is unchanged.',
     'line_width': 'Screen stroke thickness in pixels, used by Thin lines. A 1 px stroke stays approximately 1 pixel wide when zooming. It does not set a physical diameter. This setting is independent of Tube radius.',
     'tube_radius': 'Displayed tube diameter as a multiple of the smallest native voxel dimension. The configuration stores physical radius in mm. The tube grows on screen when the scene is zoomed in. This is a display setting, not vessel size or an integration parameter.',
@@ -33,7 +33,7 @@ FLOW_HELP = {
     'pathline_trail_duration_ms': 'Visible age of the short particle trail, in milliseconds. Integration results are unchanged.',
     'pathline_trail_length_mm': 'Maximum visible trail arc length in millimetres. Zero removes the length limit. Only presentation changes; raw measured trajectories remain intact.',
     'pathline_visible_seed_fraction': 'Fraction of launch sites shown, with every release cohort retained for the selected sites. At least one site remains visible. Selection stays fixed during playback; full raw trajectories remain cached.',
-    'pathline_head_style': 'Dot is the default. Arrow follows the current measured velocity, with its tip at the current particle position. Stationary particles remain dots. This reuses cached trajectories.',
+    'pathline_head_style': 'Sphere draws a 0.59 mm radius head and tapers each short trail toward its oldest point. Dot keeps the original screen-sized points and lines. Arrow follows the current measured velocity, with its tip at the current particle position. Stationary particles remain dots. This reuses cached trajectories.',
     'pathline_arrow_length_mm': 'Physical arrow-head symbol length in millimetres; it does not scale or change the measured velocity. Old caches without velocity vectors must be regenerated for arrows.',
     'pathline_color_mode': 'Assign stable random colours by persistent plane identity, or use the ordered plane/group palette, a uniform colour, speed, particle age, total tracked duration or anatomical direction (red LR, green AP, blue FH). Colours do not change during playback; manual overrides take priority.',
 }

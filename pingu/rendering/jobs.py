@@ -141,7 +141,8 @@ def _render_request(request_path):
         from .qc_videos import render_qc_field_video, render_qc_pathline_video
         for field in ("velocity", "vorticity", "q_criterion", "swirling_strength", "pcmra"):
             jobs.append((field, field in qc_families, render_qc_field_video, dict(common, field=field)))
-        jobs.append(("pathlines", bool(ws.pathline_cache), render_qc_pathline_video, common))
+        jobs.append(("pathlines", bool(ws.pathline_cache), render_qc_pathline_video,
+                     dict(common, pathline_interpolation=config.get("pathline_interpolation", 1))))
         jobs = [job for job in jobs if job[0] in qc_families]
     else:
         enabled = {name for key, flag in requested.items() if flag for name in video_outputs(key)}

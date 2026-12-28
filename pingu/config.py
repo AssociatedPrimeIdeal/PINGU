@@ -455,7 +455,7 @@ DEFAULT_CONFIG_BUNDLE: Dict[str, Dict[str, Any]] = {
         "grid_spacing_mm": 0.0,
         "integration_step_mm": None,
         "display_style": "voxel_tubes",
-        "tube_diameter_voxels": .10,
+        "tube_diameter_voxels": .18,
         "display_min_speed_cm_s": 0.0,
         "render": {
             **copy.deepcopy(DEFAULT_METRIC_RENDER_STYLES["streamlines"]),
@@ -484,6 +484,7 @@ DEFAULT_CONFIG_BUNDLE: Dict[str, Dict[str, Any]] = {
         "trail_duration_ms": 100.0,
         "trail_length_mm": 0.0,
         "visible_seed_fraction": .10,
+        "head_style": "sphere",
     },
     "derived": {
     },
@@ -837,7 +838,7 @@ def _pathline_model_payload(config_bundle: Dict[str, Dict[str, Any]]) -> Dict[st
         "pathline_trail_duration_ms": pick("trail_duration_ms", "pathline_trail_duration_ms", 100.0),
         "pathline_trail_length_mm": pick('trail_length_mm', 'pathline_trail_length_mm', 0.0),
         "pathline_visible_seed_fraction": pick('visible_seed_fraction', 'pathline_visible_seed_fraction', .10),
-        "pathline_head_style": pick('head_style', 'pathline_head_style', 'dot'),
+        "pathline_head_style": pick('head_style', 'pathline_head_style', 'sphere'),
         "pathline_arrow_length_mm": pick('arrow_length_mm', 'pathline_arrow_length_mm', 3.0),
     }
 

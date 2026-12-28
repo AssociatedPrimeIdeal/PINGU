@@ -315,7 +315,7 @@ class WorkspaceLayoutMixin(BrowserStateMixin):
             self.review_actions[key] = action
             return action
         add("report", "View QC Report", self._on_open_case_qc)
-        add("checks", "Result completeness", self._toggle_stage_qc_panel).setCheckable(True)
+        add("checks", "Quick QC", self._toggle_stage_qc_panel).setCheckable(True)
         add("open", "Open results folder", self._on_open_results_folder)
         menu.addSeparator()
         add("html", "Analysis Report (HTML)…", self._on_export_analysis_report)

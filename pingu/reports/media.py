@@ -57,7 +57,9 @@ def review_signature(workspace):
                                 workspace.segmentation.label_names)).encode()).hexdigest()
 
 
-def video_config_signature(config):
+def video_config_signature(config, *, family=None):
+    if family not in (None, 'pathlines', 'current_view') and 'pathline_interpolation' in config:
+        config = {k: v for k, v in config.items() if k != 'pathline_interpolation'}
     return hashlib.sha256(json.dumps(config, sort_keys=True, default=str).encode()).hexdigest()
 
 
@@ -157,8 +159,8 @@ def ensure_browser_video(filename):
 
 def register_report_videos(ws, outputs, config, *, camera_behavior='rotation', phase_behavior='cardiac_cycle', ensure_browser=False):
     records = ws.input_state.metadata.setdefault('report_videos', {})
-    config_signature = video_config_signature(config)
     for key, filename in outputs.items():
+        config_signature = video_config_signature(config, family=key)
         if not filename:
             continue
         p = Path(filename).resolve()
@@ -170,6 +172,8 @@ def register_report_videos(ws, outputs, config, *, camera_behavior='rotation', p
             sha256=hashlib.sha256(p.read_bytes()).hexdigest(), bytes=stat.st_size, mtime_ns=stat.st_mtime_ns,
             camera_behavior=camera_behavior, phase_behavior=phase_behavior,
             fps=config.get('fps'), analysis_revision=ws.analysis_revision)
+        if key == 'pathlines' and config.get('pathline_interpolation', 1) > 1:
+            records[key]['fps'] = config['fps'] * config['pathline_interpolation']
         try:
             companion = ensure_browser_video(p) if ensure_browser else str(p.with_suffix('.webm'))
         except TaskCancelled:

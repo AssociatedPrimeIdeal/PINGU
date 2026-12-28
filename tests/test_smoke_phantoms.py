@@ -7151,6 +7151,99 @@ def test_pathline_display_phantom_seed_fraction_and_physical_tail_limit():
     assert 'PathlineRGBA' not in raw.point_data
 
 
+def test_pathline_sphere_phantom_taper_and_fractional_video_position():
+    import pyvista as pv
+    from pingu.algorithms.flow.display import pathline_surface, sampled_pathline
+    from pingu.reports.media import video_config_signature
+
+    ws = Workspace()
+    ws.flow_raw = np.zeros((4, 4, 4, 4, 3), np.float32)
+    ws.rr = 1000.
+    p = ws.streamline_params
+    p.pathline_display_style = 'trails'
+    p.pathline_trail_duration_ms = 500.
+    p.pathline_head_style = 'sphere'
+    track = pv.Line((0., 0., 0.), (12., 0., 0.), resolution=4)
+    track['PathlinePhase'] = np.linspace(0., 1., 5)
+    track['Velocity'] = np.linspace(0., 1., 5)
+    original = np.array(track.points, copy=True)
+    # The track launches at native phase 1. Fractional phases wrap at the RR boundary.
+    for phase, expected in [(3., 6.), (3 + 1/3, 7.), (3 + 2/3, 8.), (0., 9.)]:
+        frame = sampled_pathline(ws, 0, 1, track, phase)
+        assert np.ptp(frame['PathlinePhase']) == pytest.approx(.5)
+        assert frame['PathlineTaper'][[0, -1]].tolist() == pytest.approx([0., 1.])
+        surface = pathline_surface(frame)
+        assert surface.n_faces > 0 and surface.n_strips > 0
+        assert surface.bounds[1] == pytest.approx(expected + .59, abs=1e-5)
+        first = np.isclose(surface.points[:, 0], expected - 6.)
+        np.testing.assert_allclose(np.linalg.norm(surface.points[first, 1:], axis=1), .048, atol=1e-5)
+        assert len(surface['PathlineRGBA']) == surface.n_points
+    for mode, scalar in [('velocity', 'Velocity'), ('age', 'ParticleAge_ms'), ('lifetime', 'TrackedLifetime_ms')]:
+        p.pathline_color_mode = mode
+        frame = sampled_pathline(ws, 0, 1, track, 3.)
+        assert scalar in pathline_surface(frame, scalar).point_data
+    p.pathline_display_style = 'particles'
+    stopped = track.copy()
+    stopped['PathlinePhase'] = np.linspace(0., .25, stopped.n_points)
+    assert sampled_pathline(ws, 0, 1, stopped, 3.) is None
+    p.pathline_head_style = 'dot'
+    assert 'PathlineTaper' not in sampled_pathline(ws, 0, 1, track, 3.).point_data
+    np.testing.assert_array_equal(track.points, original)
+    assert 'PathlineTaper' not in track.point_data and 'PathlineRGBA' not in track.point_data
+    config = dict(fps=10)
+    extra = dict(config, pathline_interpolation=3)
+    assert video_config_signature(extra, family='velocity') == video_config_signature(config)
+    assert video_config_signature(extra, family='pathlines') != video_config_signature(config)
+
+
+def test_current_view_phantom_pathline_export_only(tmp_path, monkeypatch):
+    from PySide6 import QtWidgets
+    import pyvista as pv
+    import imageio.v2 as imageio
+    from pingu.core.models import ObjectKind
+    from pingu.ui.display.video import CurrentViewVideoDialog, export_current_view
+
+    app = _smoke_qt_application(monkeypatch)
+    ws = Workspace()
+    ws.flow_raw = np.zeros((3, 3, 3, 3, 3), np.float32)
+    ws.mag_raw = np.ones(ws.flow_raw.shape[:4], np.float32)
+    ws.current_t = 2
+    raw = pv.Line((0., 0., 0.), (3., 0., 0.), resolution=3)
+    raw['PathlinePhase'] = np.linspace(0., 1., 4)
+    ws.pathline_cache = {0: {0: raw}}
+    uid = ws.add_object('pathline 0', ObjectKind.FLOW, 'pathline_0', dynamic=True, visible=True)
+    parent = QtWidgets.QWidget()
+    parent.workspace = ws
+    dialog = CurrentViewVideoDialog(parent, 8)
+    assert dialog.pathlines.value() == 1 and dialog.pathlines.factor.value() == 3
+    assert not dialog.pathlines.factor.isEnabled()
+    dialog.pathlines.interpolate.click()
+    assert dialog.motion_options()['pathline_interpolation'] == 3
+    dialog.pathlines.factor.setValue(2)
+    assert dialog.motion_options()['pathline_interpolation'] == 2
+    dialog.close()
+    native, substeps = [], []
+    scene = SimpleNamespace(set_interaction_preview=lambda *a, **k: None, update_time=native.append,
+        update_export_pathlines=substeps.append, flush_render=lambda: None)
+    plotter = SimpleNamespace(camera_position=[(1, 2, 3), (0, 0, 0), (0, 1, 0)],
+        screenshot=lambda **_: np.full((16, 18, 3), len(substeps)*20, np.uint8))
+    window = SimpleNamespace(workspace=ws, plotter=plotter, scene=scene,
+        _play_timer=SimpleNamespace(isActive=lambda: False), _on_pause=lambda: None,
+        _refresh_timeline=lambda: None, ortho_viewer=SimpleNamespace(refresh=lambda: None))
+    target = tmp_path / 'path.mp4'
+    info = export_current_view(window, target, fps=8, pathline_interpolation=3)
+    assert info['fps'] == 24 and info['frames'] == 9 and info['duration_seconds'] == pytest.approx(3/8)
+    assert info['phases'] == [2]*3 + [0]*3 + [1]*3
+    assert native == [2, 0, 1, 2]
+    np.testing.assert_allclose(substeps, [7/3, 8/3, 1/3, 2/3, 4/3, 5/3])
+    assert ws.current_t == 2 and ws.time_count() == 3 and ws.pathline_cache[0][0] is raw
+    with imageio.get_reader(target) as reader:
+        assert reader.get_meta_data()['fps'] == 24 and sum(1 for _ in reader) == 9
+    ws.scene_objects[uid].visible = False
+    assert CurrentViewVideoDialog(parent, 8).pathlines is None
+    parent.deleteLater()
+
+
 def test_report_pathline_phantom_reuses_only_matching_cycle(monkeypatch):
     import pyvista as pv
     import pingu.algorithms.flow.display as flow_display
@@ -11133,6 +11226,17 @@ def test_single_phase_step_phantom_draws_once_without_qc_alerts(monkeypatch):
         ws.ortho_cursor = np.array([4, 4, 4])
         state = window._refresh_quality_panel()["completeness"]
         assert state["status"] == "complete" and window.stage_qc_button.isHidden()
+        assert window.review_actions["checks"].text() == "Quick QC"
+        assert window.review_actions["report"].text() == "View QC Report"
+        from pingu.quality import build_quality_report
+        for status, scope in (("missing", {"missing_outputs": {"report": "Missing file"}}),
+                              ("failed", {"export_errors": {"report": "Write error"}})):
+            alert = build_quality_report(ws, run_context=scope)["completeness"]
+            window._update_completeness_button(alert)
+            assert not window.stage_qc_button.isHidden()
+            assert window.stage_qc_button.text() == f"Quick QC · 1 {status}"
+        window._update_completeness_button(state)
+        assert window.stage_qc_button.isHidden()
         draws = []
         monkeypatch.setattr(window.scene.plotter, "render", lambda: draws.append(ws.current_t))
         window._on_prev_frame()
@@ -11942,7 +12046,10 @@ def test_flow_controls_phantom_popup_scope_visibility_and_serialization(resoluti
         style = dialog.controls['streamline_params.display_style']
         voxel_diameter = dialog.controls["streamline_params.tube_diameter_voxels"]
         assert style.currentData() == "voxel_tubes" and not voxel_diameter.isHidden()
-        assert voxel_diameter.value() == pytest.approx(.10)
+        assert voxel_diameter.value() == pytest.approx(.18)
+        assert defaults.streamline_params.render_tube_radius(resolution) == pytest.approx(.09 * min(resolution))
+        saved = StreamlineParams.from_dict({"display_style": "voxel_tubes", "tube_diameter_voxels": .10})
+        assert saved.render_tube_radius(resolution) == pytest.approx(.05 * min(resolution))
         assert width.isHidden() and radius.isHidden()
         style.setCurrentIndex(style.findData("lines"));app.processEvents()
         assert not width.isHidden() and radius.isHidden()
@@ -11972,7 +12079,10 @@ def test_flow_controls_phantom_popup_scope_visibility_and_serialization(resoluti
     assert params.line_width == pytest.approx(2.75) and params.tube_radius == pytest.approx(.4)
     assert defaults.streamline_params.seed_distribution == 'uniform'
     assert defaults.streamline_params.pathline_display_style == 'trails'
-    assert defaults.streamline_params.pathline_head_style == 'dot'
+    assert defaults.streamline_params.pathline_head_style == 'sphere'
+    for head in ('sphere', 'dot', 'arrow'):
+        saved = StreamlineParams.from_dict({'pathline_head_style': head})
+        assert saved.to_dict()['pathline_head_style'] == head
     assert defaults.streamline_params.pathline_arrow_length_mm == pytest.approx(3.)
     assert defaults.streamline_params.pathline_visible_seed_fraction == pytest.approx(.10)
     assert defaults.streamline_params.pathline_trail_duration_ms == pytest.approx(100.)

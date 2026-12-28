@@ -14,6 +14,42 @@ from pingu.ui.panels.settings import bind_help
 from pingu.ui.theme import SemanticButtonBox
 
 
+def timed_pathlines(ws, *, visible_only=True):
+    from pingu.core.models import parse_indexed_data_key
+    if ws is None or ws.time_count() < 2:
+        return False
+    indices = ws.pathline_cache
+    if visible_only:
+        indices = {parse_indexed_data_key(obj.data_key, "pathline")
+                   for obj in ws.scene_objects.values() if obj.visible and obj.data_key.startswith("pathline_")}
+    return any(mesh is not None and mesh.n_points and "PathlinePhase" in mesh.point_data
+               for i in indices for mesh in ws.pathline_cache.get(i, {}).values())
+
+
+class PathlineVideoSampling(QtWidgets.QWidget):
+    """Per-export option shared by the current-view and QC movie dialogs."""
+    def __init__(self):
+        super().__init__()
+        layout = QtWidgets.QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.interpolate = QtWidgets.QCheckBox("Interpolate pathlines")
+        self.factor = QtWidgets.QSpinBox()
+        self.factor.setAccessibleName("Pathline samples per phase")
+        self.factor.setRange(2, 8)
+        self.factor.setSuffix("×")
+        self.factor.setValue(3)
+        self.factor.setEnabled(False)
+        self.interpolate.toggled.connect(self.factor.setEnabled)
+        self.setToolTip("Add intermediate positions along recorded trajectories. "
+                        "Output FPS increases by the same factor. Other layers retain their acquired phases.")
+        layout.addWidget(self.interpolate)
+        layout.addWidget(self.factor)
+        layout.addStretch()
+
+    def value(self):
+        return self.factor.value() if self.interpolate.isChecked() else 1
+
+
 class CurrentViewVideoDialog(QtWidgets.QDialog):
     def __init__(self, parent, fps, *, rotate=False):
         super().__init__(parent)
@@ -26,8 +62,16 @@ class CurrentViewVideoDialog(QtWidgets.QDialog):
         self.cycles = QtWidgets.QSpinBox()
         self.cycles.setRange(1, 100)
         self.cycles.setValue(3)
-        form.addRow('Frames per second', self.fps)
-        bind_help(form, self.fps, 'Encoded playback frames per second. Capture uses the visible 3D layers with the current camera, colours and ranges.')
+        workspace = getattr(parent, 'workspace', None)
+        self.phase_count = max(1, workspace.time_count()) if workspace else 1
+        self.pathlines = PathlineVideoSampling() if timed_pathlines(workspace) else None
+        form.addRow('Base FPS' if self.pathlines else 'Frames per second', self.fps)
+        bind_help(form, self.fps, 'Native phases per second. Interpolating pathlines multiplies the encoded FPS.'
+                  if self.pathlines else 'Encoded playback frames per second. Capture uses the visible 3D layers with the current camera, colours and ranges.')
+        if self.pathlines:
+            form.addRow('Export only', self.pathlines)
+            self.pathlines.interpolate.toggled.connect(self._update_motion)
+            self.pathlines.factor.valueChanged.connect(self._update_motion)
         form.addRow('Cardiac cycles', self.cycles)
         bind_help(form, self.cycles, 'Number of complete cardiac cycles to record, starting at the displayed phase. Camera, phase and playback state are restored afterwards.')
         self.camera_mode = QtWidgets.QComboBox()
@@ -63,7 +107,7 @@ class CurrentViewVideoDialog(QtWidgets.QDialog):
         bind_help(form, self.rotation_speed, 'Degrees per second of encoded playback. Rotation duration comes from angle and speed; cardiac phases repeat from the displayed phase throughout the orbit.')
         self._form = form
         self.camera_mode.currentIndexChanged.connect(self._update_motion)
-        for control in (self.rotation_angle, self.rotation_speed, self.fps):
+        for control in (self.rotation_angle, self.rotation_speed, self.fps, self.cycles):
             control.valueChanged.connect(self._update_motion)
         self._update_motion()
         self.resolution = QtWidgets.QComboBox()
@@ -99,16 +143,23 @@ class CurrentViewVideoDialog(QtWidgets.QDialog):
     def _update_motion(self, *_):
         rotating = bool(self.camera_mode.currentData())
         self.cycles.setEnabled(not rotating)
-        for control in (self.rotation_axis, self.rotation_angle, self.rotation_speed, self.rotation_direction, self.duration):
+        for control in (self.rotation_axis, self.rotation_angle, self.rotation_speed, self.rotation_direction):
             self._form.setRowVisible(control, rotating)
+        self._form.setRowVisible(self.duration, rotating or self.pathlines is not None)
         from math import ceil
-        frames = ceil(self.rotation_angle.value()/self.rotation_speed.value()*self.fps.value())+1
-        self.duration.setText(f'{frames/self.fps.value():.1f} s · {frames} frames')
+        factor = self.pathlines.value() if self.pathlines else 1
+        fps = self.fps.value() * factor
+        frames = (ceil(self.rotation_angle.value()/self.rotation_speed.value()*fps)+1
+                  if rotating else self.phase_count * self.cycles.value() * factor)
+        self.duration.setText(f'{frames/fps:.2f} s · {frames} frames · {fps:g} fps')
 
     def motion_options(self):
-        return dict(rotate=bool(self.camera_mode.currentData()), rotation_axis=self.rotation_axis.currentData(),
-            rotation_angle=self.rotation_angle.value()*self.rotation_direction.currentData(),
-            rotation_speed=self.rotation_speed.value(), hide_orientation_marker=self.hide_orientation.isChecked())
+        options = dict(rotate=bool(self.camera_mode.currentData()), rotation_axis=self.rotation_axis.currentData(),
+                       rotation_angle=self.rotation_angle.value()*self.rotation_direction.currentData(),
+                       rotation_speed=self.rotation_speed.value(), hide_orientation_marker=self.hide_orientation.isChecked())
+        if self.pathlines and self.pathlines.value() > 1:
+            options['pathline_interpolation'] = self.pathlines.value()
+        return options
 
     def output_resolution(self):
         value = self.resolution.currentData()
@@ -182,11 +233,17 @@ class MovieCapture:
 
 def export_current_view(window, filename, *, fps, cycles=1, resolution=None, rotate=False,
                         rotation_axis='screen_vertical', rotation_angle=360., rotation_speed=30.,
-                        hide_orientation_marker=False, cancelled=lambda: False, progress=None):
+                        hide_orientation_marker=False, pathline_interpolation=1,
+                        cancelled=lambda: False, progress=None):
     if not np.isfinite(fps) or fps <= 0 or int(cycles) < 1:
         raise ValueError('FPS and cycle count must be positive')
     resolution = validate_resolution(resolution)
     ws = window.workspace
+    from pingu.rendering.videos import pathline_video_factor
+    factor = pathline_video_factor(pathline_interpolation)
+    if factor > 1 and not timed_pathlines(ws):
+        raise ValueError("Pathline interpolation requires a visible time-resolved pathline layer")
+    fps = float(fps) * factor
     count = max(1, ws.time_count())
     start = int(ws.current_t)
     camera = copy.deepcopy(window.plotter.camera_position)
@@ -197,7 +254,7 @@ def export_current_view(window, filename, *, fps, cycles=1, resolution=None, rot
             window.plotter.camera.DeepCopy(camera_state)
         else:
             window.plotter.camera_position = camera
-    frame_count = count * int(cycles)
+    frame_count = count * int(cycles) * factor
     axis = None
     if rotate:
         if not np.isfinite(rotation_angle) or rotation_angle == 0 or not np.isfinite(rotation_speed) or rotation_speed <= 0:
@@ -246,10 +303,14 @@ def export_current_view(window, filename, *, fps, cycles=1, resolution=None, rot
                 check_cancelled()
                 if cancelled():
                     raise TaskCancelled('Current-view export cancelled')
-                phase = (start + index) % count
-                ws.current_t = phase
-                window.scene.update_time(phase)
-                if ws.streamline_active and any(obj.visible and obj.data_key == 'streamlines_live' for obj in ws.scene_objects.values()):
+                native, offset = divmod(index, factor)
+                phase = (start + native) % count
+                if offset:
+                    window.scene.update_export_pathlines(phase + offset / factor)
+                else:
+                    ws.current_t = phase
+                    window.scene.update_time(phase)
+                if not offset and ws.streamline_active and any(obj.visible and obj.data_key == 'streamlines_live' for obj in ws.scene_objects.values()):
                     from pingu.ui.display.streamline_jobs import streamline_requests
                     manager = streamline_requests(ws)
                     manager.request(phase)
@@ -302,6 +363,7 @@ def export_current_view(window, filename, *, fps, cycles=1, resolution=None, rot
         publish_video(temporary, target)
         return {'path': str(target), 'fps': float(fps), 'cycles': None if rotate else int(cycles), 'frames': len(phases),
                 'phases': phases, 'camera': str(camera), 'phase_start': start,
+                'pathline_interpolation': factor,
                 'resolution': encoded_size, 'source_resolution': capture.source_size,
                 'rotate': bool(rotate), 'rotation_axis': rotation_axis if rotate else None,
                 'rotation_axis_world': axis.tolist() if axis is not None else None,

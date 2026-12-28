@@ -294,8 +294,10 @@ class VideoOverlay:
             phase = int(phase_index)
             width = max(2, len(str(count)))
             phase_text = f"Phase {phase + 1:0{width}d}/{count:0{width}d}"
+            if phase_index != phase:
+                phase_text += f" + {phase_index - phase:.2f} (interpolated)"
             if self._rr_ms is not None:
-                phase_text += f"  |  {phase * self._rr_ms / count:.0f} ms"
+                phase_text += f"  |  {phase_index * self._rr_ms / count:.0f} ms"
             header += "\n" + phase_text
 
         total = int(total_frames)

@@ -37,4 +37,4 @@ pingu-run run data/demo_data.h5 --output-dir results --joint-inference-engine py
 
 Open `results/demo_data/analysis_report.html` to review the measurements.
 
-[Documentation](docs/en/index.md)
+[PINGU Handbook](https://associatedprimeideal.github.io/pingu-docs/)

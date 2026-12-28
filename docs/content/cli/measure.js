@@ -1,0 +1,27 @@
+const measures=[
+ ["standard","默认逐血管方案","Standard vessel plan","--plane-mode by_label",
+  "使用随程序提供的 `configs/plane_plans/default.json`。例如 AAO 在选定血管段的 30%、50%、70% 处布面。每个标签的数量由规则决定，`--plane-count` 在这里不生效。",
+  "Uses the bundled `configs/plane_plans/default.json`. AAO targets 30%, 50% and 70% of its selected segment. Each rule sets its own count. `--plane-count` has no effect here."],
+ ["plan","自定义逐血管方案 · JSON","Custom vessel plan · JSON","--plane-mode by_label --plane-config aao.json",
+  "把下方的 `aao.json` 和输入文件放在同一工作目录，或替换成 GUI 切面方案窗口保存的 JSON 路径。这里只在升主动脉中点布一个面。省略的标签不布面。",
+  "Save the `aao.json` file below in the working directory with the input file, or use the path to a plan saved in the GUI. This example targets the midpoint of the ascending aorta. Omitted labels receive no planes."],
+ ["uniform","每条路径等分","Evenly spaced per path","--plane-mode uniform --plane-count 3",
+  "在每条可用路径上取起点、中点、终点。改成 `--plane-count 1` 只取中点。`count` 与 `uniform` 在正数计数时等价。",
+  "Targets the start, midpoint and end of each eligible path. Use `--plane-count 1` for the midpoint only. For positive counts, `count` gives the same layout as `uniform`."],
+ ["step","以中点为锚，每隔 5 mm","Every 5 mm from the midpoint","--plane-mode fixed_step --plane-anchor center --plane-direction both --plane-spacing-mode distance --cross-section-dist 5 --plane-count 3",
+  "在中点及其两侧各 5 mm 处布面，越界的目标会跳过。按比例布面时，把 `--plane-spacing-mode distance --cross-section-dist 5` 换成 `--plane-spacing-mode fraction --plane-spacing-ratio 0.25`。",
+  "Place a plane at the midpoint and one 5 mm to either side. Out-of-range targets are skipped. To use a fraction of the path length, replace `--plane-spacing-mode distance --cross-section-dist 5` with `--plane-spacing-mode fraction --plane-spacing-ratio 0.25`."],
+ ["distance","沿路径每隔 5 mm","Every 5 mm along the path","--plane-mode distance --cross-section-dist 5 --start-dist 5 --end-dist 5 --plane-count -1",
+  "从路径起点向内 5 mm 开始，两端各留 5 mm。`-1` 表示在可用范围内按间距排满。要限制个数，改为正整数。",
+  "Start 5 mm in and leave 5 mm at each end. With `-1` the spacing fills the available interval. Use a positive count to cap the number."],
+ ["branch","相对分叉定位","Offset from a junction","--plane-mode anchored_offset --plane-anchor junction --plane-offset-mm 5 --plane-count 1",
+  "从靠近分叉的一端向路径内移动 5 mm。无可用分叉时用路径末端。检查切面中心和方向，尤其是短分支。",
+  "Move 5 mm into the path from the junction end. The path end is the fallback when no junction is found. Review the center and normal on short branches."],
+ ["reuse","复用已有切面位置","Reuse saved plane positions","--import-planes results/standard/demo_data/plane_positions.json --plane-import-mode world",
+  "先运行默认逐血管方案，再将这里的输入换成目标 H5。导入中心和法向后重新测量。`world` 要求空间对齐，`local` 使用局部毫米坐标，`path_relative` 使用匹配路径上的相对位置。复用前先核对配准和血管对应关系。",
+  "Run the standard plan first, then substitute your target H5. The centers and normals are transferred and the measurements recomputed. Use `world` for aligned scans, `local` for local millimeters or `path_relative` for relative positions along matched paths. Check alignment and vessel correspondence."],
+ ["manual","指定中心与法向","Explicit center and normal","--add-plane-with-normal 12 36 80 0 0 1 --plane-coordinates local",
+  "前三个数是 LR、AP、FH 方向的中心坐标（mm），后三个数是法向分量。示例坐标仅演示格式，请替换为目标血管内的点。可重复添加，不能与 `--import-planes` 合用。",
+  "The first three values are LR, AP and FH in mm, followed by the normal components. Replace the illustrative center with a point in your vessel. Repeat for more planes. This option conflicts with `--import-planes`."]
+];
+const metricChoices=[["wss","壁面剪切应力","Wall shear stress"],["pg","压力","Pressure"],["pwv","脉搏波速度","Pulse wave velocity"],["tke","湍流动能","Turbulent kinetic energy"],["vortex","涡量与旋涡指标","Vorticity and vortex metrics"],["dissipation","黏性耗散","Viscous dissipation"]];

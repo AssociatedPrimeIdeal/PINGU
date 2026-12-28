@@ -4,8 +4,8 @@ import pyvista as pv
 
 from pingu.runtime.tasks import check_cancelled, report_progress
 from pingu.algorithms.data.noise import pcmra_display_frame
-from pingu.algorithms.flow.display import (pathline_display, pathline_color_style,
-                                      pathline_fixed_color, pathline_render_kwargs)
+from pingu.algorithms.flow.display import (sampled_pathline, pathline_color_style,
+                                          pathline_surface, pathline_render_kwargs)
 from . import videos
 from .style import pcmra_colormap
 from pingu.rendering.style import VideoOverlay
@@ -103,13 +103,16 @@ def render_qc_field_video(ws, out_dir, *, field, fps=12, smoothing_iteration=80,
 
 def render_qc_pathline_video(ws, out_dir, *, fps=12, smoothing_iteration=80,
                              view='iso', distance_scale=1.5, rotate=True, rotation_frames=180,
-                             elevation_deg=10., time_repeat=3, window_size=None):
+                             elevation_deg=10., time_repeat=3, window_size=None,
+                             pathline_interpolation=1):
     tracks = [(i, launch, mesh) for i, cache in ws.pathline_cache.items() for launch, mesh in cache.items()
               if mesh is not None and mesh.n_points]
     if not tracks:
         return None
     count = max(1, ws.time_count())
-    total = max(int(rotation_frames or 0), count*max(1, int(time_repeat)))
+    factor = videos.pathline_video_factor(pathline_interpolation)
+    repeat = max(1, int(time_repeat))
+    total = factor * max(int(rotation_frames or 0), count * repeat)
     points = np.vstack([mesh.points for _, _, mesh in tracks])
     camera_surface = pv.PolyData(points)
     def frames():
@@ -119,22 +122,14 @@ def render_qc_pathline_video(ws, out_dir, *, fps=12, smoothing_iteration=80,
         try:
             for index in range(total):
                 check_cancelled()
-                phase, azimuth = videos._time_and_azimuth(index, rotation_frames=rotation_frames or total, n_time=count, time_repeat=time_repeat)
+                sample, azimuth = videos._time_and_azimuth(index, rotation_frames=(rotation_frames or total // factor) * factor,
+                                                           n_time=count * factor, time_repeat=repeat)
+                phase = sample / factor
                 for actor in actors:
                     plotter.remove_actor(actor, render=False)
                 actors.clear()
                 for plane, launch, full in tracks:
-                    mesh = pathline_display(full, ((phase-launch)%count)/count,
-                        style=ws.streamline_params.pathline_display_style,
-                        trail_duration_ms=ws.streamline_params.pathline_trail_duration_ms,
-                        rr_ms=ws.rr, minimum_cm_s=ws.streamline_params.pathline_display_min_speed_cm_s,
-                        color=pathline_fixed_color(ws, plane),
-                        direction_color=ws.streamline_params.pathline_color_mode == "direction",
-                        lifetime_color=ws.streamline_params.pathline_color_mode == "lifetime",
-                        seed_fraction=ws.streamline_params.pathline_visible_seed_fraction,
-                        trail_length_mm=ws.streamline_params.pathline_trail_length_mm,
-                        head_style=ws.streamline_params.pathline_head_style,
-                        arrow_length_mm=ws.streamline_params.pathline_arrow_length_mm) if 'PathlinePhase' in full.point_data else full
+                    mesh = sampled_pathline(ws, plane, launch, full, phase)
                     if mesh is None or not mesh.n_points:
                         continue
                     style = pathline_color_style(ws, plane)
@@ -143,6 +138,7 @@ def render_qc_pathline_video(ws, out_dir, *, fps=12, smoothing_iteration=80,
                         if 'PathlineRGBA' in mesh.point_data:
                             style.pop('color', None)
                         style.update(pathline_render_kwargs(mesh))
+                        mesh = pathline_surface(mesh, style.get("scalars"))
                     else:
                         style['line_width'] = 1.
                         if "PathlineRGBA" in mesh.point_data:
@@ -153,6 +149,8 @@ def render_qc_pathline_video(ws, out_dir, *, fps=12, smoothing_iteration=80,
                 overlay.update(frame_index=index, total_frames=total, phase_index=phase, phase_count=count, azimuth_deg=azimuth)
                 plotter.render()
                 yield np.asarray(plotter.screenshot(return_img=True))
+                report_progress(dict(stage='video_frame', current=index+1, total=total,
+                                     message=f'Rendered pathline frame {index+1}/{total}'))
         finally:
             plotter.close()
-    return videos._write_video(frames, os.path.join(str(out_dir), 'pathlines_rotate.mp4'), fps=fps)
+    return videos._write_video(frames, os.path.join(str(out_dir), 'pathlines_rotate.mp4'), fps=fps * factor)

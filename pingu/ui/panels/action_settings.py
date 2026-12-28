@@ -454,7 +454,7 @@ def _action_sections(action, ws):
             number(f + "pathline_temporal_cache_mb", "Temporal cache (MiB)", 0, 8192),
         ]), ("Display", [
                          option(f + "pathline_display_style", "Display style", ("Particles", "particles"), ("Particles + short trails", "trails"), ("Full history", "history")),
-                         option(f + 'pathline_head_style', 'Particle head', ('Dot', 'dot'), ('Arrow', 'arrow'), visible=lambda v: v[f + 'pathline_display_style'] != 'history'),
+                         option(f + 'pathline_head_style', 'Particle head', ('Sphere', 'sphere'), ('Dot', 'dot'), ('Arrow', 'arrow'), visible=lambda v: v[f + 'pathline_display_style'] != 'history'),
                          number(f + 'pathline_arrow_length_mm', 'Arrow length (mm)', .1, 1000., visible=lambda v: v[f + 'pathline_display_style'] != 'history' and v[f + 'pathline_head_style'] == 'arrow'),
                          number(f + "pathline_display_min_speed_cm_s", "Minimum display speed (cm/s)"),
                          number(f + "pathline_trail_duration_ms", "Trail duration (ms)", .001, 1e6, visible=lambda v: v[f + "pathline_display_style"] == "trails"),
@@ -655,6 +655,7 @@ class ActionSettingsDialog(QtWidgets.QDialog):
                 presets.addItem("Choose a look…", {})
                 if "streamline_params.pathline_display_style" in section_keys:
                     for name, head, fraction, length, duration in (
+                        ("Spheres with tapered trails", "sphere", .10, 0., 100.),
                         ("Short dots", "dot", .10, 0., 100.), ("Sparse arrows", "arrow", .025, 9., 35.),
                         ("Long comets", "dot", .10, 32., 110.), ("Dense arrows", "arrow", .15, 14., 65.)):
                         presets.addItem(name, dict(pathline_display_style="trails", pathline_head_style=head,
@@ -662,7 +663,7 @@ class ActionSettingsDialog(QtWidgets.QDialog):
                             pathline_trail_duration_ms=duration, pathline_arrow_length_mm=3.))
                 else:
                     voxel = min(workspace.resolution)
-                    for spacing, diameter in ((4., .20), (3., .10), (2., .10)):
+                    for spacing, diameter in ((4., .20), (3., .18), (2., .10)):
                         name = f"{spacing:g}× spacing · {diameter:g}× diameter"
                         presets.addItem(name, dict(seed_distribution="uniform",
                             grid_spacing_mm=0. if spacing == 3 else spacing * voxel,
@@ -901,7 +902,7 @@ class ActionSettingsDialog(QtWidgets.QDialog):
             control.customContextMenuRequested.connect(lambda point: self._plane_plan_context_menu(control, point))
             control.setMinimumHeight(220)
             control.horizontalHeader().setMinimumSectionSize(64)
-            control.setToolTip("Landmark plans use explicit anatomical junctions or path levels. Unavailable positions are listed under Result completeness. Zero disables a label.")
+            control.setToolTip("Landmark plans use explicit anatomical junctions or path levels. Unavailable positions are listed under Quick QC. Zero disables a label.")
         elif field.kind == "groups":
             control = QtWidgets.QTableWidget(0, 2)
             control.setHorizontalHeaderLabels(["Group", "Vessels"])

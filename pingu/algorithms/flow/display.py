@@ -6,15 +6,79 @@ import numpy as np
 import pyvista as pv
 
 
+def sampled_pathline(workspace, index, launch, mesh, phase):
+    """Clip each cached trajectory at a native phase or a fractional video time."""
+    if mesh is None or "PathlinePhase" not in mesh.point_data:
+        return mesh
+    p = workspace.streamline_params
+    count = max(1, workspace.time_count())
+    return pathline_display(mesh, ((phase - launch) % count) / count,
+        style=p.pathline_display_style, trail_duration_ms=p.pathline_trail_duration_ms,
+        rr_ms=workspace.rr, minimum_cm_s=p.pathline_display_min_speed_cm_s,
+        color=pathline_fixed_color(workspace, index),
+        direction_color=p.pathline_color_mode == "direction",
+        lifetime_color=p.pathline_color_mode == "lifetime",
+        seed_fraction=p.pathline_visible_seed_fraction, trail_length_mm=p.pathline_trail_length_mm,
+        head_style=p.pathline_head_style, arrow_length_mm=p.pathline_arrow_length_mm)
+
+
 def pathline_fixed_color(workspace, plane_index):
     if int(plane_index) in workspace.pathline_colors or workspace.streamline_params.pathline_color_mode not in {'velocity', 'age', 'lifetime', 'direction'}:
         return workspace.pathline_color_for_plane(plane_index)
     return None
 
 
+@lru_cache(maxsize=1)
+def _particle_sphere():
+    return pv.Sphere(radius=.59, theta_resolution=8, phi_resolution=7)
+
+
+def pathline_surface(mesh, scalar=None):
+    """Expand only the current display frame. Keep the trajectory cache as polylines."""
+    if 'PathlineTaper' not in mesh.point_data:
+        return mesh
+    values = np.asarray(mesh['PathlineTaper'])
+    colors = 'PathlineRGBA' if 'PathlineRGBA' in mesh.point_data else scalar
+    parts = []
+    if mesh.n_lines:
+        lines = pv.PolyData()
+        lines.points = np.asarray(mesh.points, dtype=np.float32)
+        lines.SetLines(mesh.GetLines())
+        lines['RadiusMM'] = (.048 + .31 * values**1.4).astype(np.float32)
+        if colors:
+            lines.point_data[colors] = np.asarray(mesh.point_data[colors])
+        tube = lines.tube(scalars='RadiusMM', absolute=True, n_sides=7, capping=True)
+        if tube.n_cells:
+            # Give both parts the same normal array name before appending.
+            tube.GetPointData().GetNormals().SetName('Normals')
+            parts.append(tube)
+    if mesh.n_verts:
+        ids = np.asarray(pv.wrap(mesh.GetVerts().GetConnectivityArray()))
+        heads = pv.PolyData(np.ascontiguousarray(mesh.points[ids], dtype=np.float32))
+        if colors:
+            heads.point_data[colors] = np.asarray(mesh.point_data[colors])[ids]
+            heads.set_active_scalars(colors)
+        parts.append(heads.glyph(scale=False, orient=False, geom=_particle_sphere()))
+    if not parts:
+        return mesh
+    if len(parts) == 1:
+        surface = parts[0]
+    else:
+        append = vtkAppendPolyData()
+        for part in parts:
+            append.AddInputData(part)
+        append.Update()
+        surface = pv.wrap(append.GetOutput())
+    if colors:
+        surface.set_active_scalars(colors)
+    return surface
+
+
 def pathline_render_kwargs(mesh, *, point_size=3., line_width=1.):
     result = dict(render_points_as_spheres=True, point_size=max(1., float(point_size)),
                   render_lines_as_tubes=True, line_width=max(.25, float(line_width)), lighting=False)
+    if 'PathlineTaper' in mesh.point_data:
+        result = dict(lighting=True, ambient=.56, diffuse=.55, specular=.5, specular_power=18)
     if 'PathlineRGBA' in mesh.point_data:
         result.update(scalars='PathlineRGBA', rgba=True, clim=(0, 255), show_scalar_bar=False)
     return result
@@ -289,6 +353,8 @@ def pathline_display(mesh, phase, *, style="history", trail_duration_ms=100., rr
     if bool(np.asarray(mesh.field_data.get('PeriodicRelease', [False])).reshape(-1)[0]) and 'ParticleAge_ms' in visible.point_data:
         heads = heads[np.asarray(visible['ParticleAge_ms'])[heads] < float(rr_ms)-max(1e-3, float(rr_ms)*1e-6)]
     if style == "particles":
+        if not len(heads):
+            return None
         visible = _point_subset(visible, heads)
     elif style == "trails":
         visible.verts = np.column_stack((np.ones(len(heads), np.int64), heads)).reshape(-1)
@@ -297,7 +363,18 @@ def pathline_display(mesh, phase, *, style="history", trail_duration_ms=100., rr
     if 'ParticleAge_ms' not in visible.point_data:
         visible.point_data["ParticleAge_ms"] = np.asarray(visible["PathlinePhase"], float) * float(rr_ms)
     use_direction = direction_color and color is None and 'VelocityVector_m_s' in visible.point_data
-    if use_direction or (color is not None and style in {'particles', 'trails'}):
+    if head_style not in {'dot', 'arrow', 'sphere'}:
+        raise ValueError(f'Unknown particle head style: {head_style}')
+    colored = use_direction or (color is not None and style in {'particles', 'trails'})
+    tapered = head_style == 'sphere' and style in {'particles', 'trails'}
+    if colored or tapered:
+        fade = np.ones(visible.n_points)
+        if style == 'trails':
+            elapsed = (target - np.asarray(visible['PathlinePhase'], float)) * float(rr_ms)
+            fade = np.clip(1. - elapsed / max(float(trail_duration_ms), 1e-6), 0., 1.)
+    if tapered:
+        visible.point_data['PathlineTaper'] = fade.astype(np.float32)
+    if colored:
         rgba = np.empty((visible.n_points, 4), np.uint8)
         if use_direction:
             direction = np.abs(np.nan_to_num(np.asarray(visible['VelocityVector_m_s'], dtype=float)))
@@ -305,13 +382,9 @@ def pathline_display(mesh, phase, *, style="history", trail_duration_ms=100., rr
             rgba[:, :3] = np.rint(255 * direction).astype(np.uint8)
         else:
             rgba[:, :3] = pv.Color(color).int_rgb
-        elapsed = (target-np.asarray(visible['PathlinePhase'], float))*float(rr_ms)
-        fade = np.clip(1.-elapsed/max(float(trail_duration_ms), 1e-6), 0., 1.) if style == 'trails' else np.ones(visible.n_points)
         rgba[:, 3] = np.rint(255*fade).astype(np.uint8)
         visible.point_data['PathlineRGBA'] = rgba
         visible.set_active_scalars('PathlineRGBA')
-    if head_style not in {'dot', 'arrow'}:
-        raise ValueError(f'Unknown particle head style: {head_style}')
     if head_style == 'arrow' and style in {'particles', 'trails'}:
         current = np.flatnonzero(np.isclose(np.asarray(visible['PathlinePhase']), target, atol=1e-7, rtol=0))
         if bool(np.asarray(mesh.field_data.get('PeriodicRelease', [False])).reshape(-1)[0]):

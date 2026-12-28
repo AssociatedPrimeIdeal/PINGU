@@ -3247,7 +3247,7 @@ class MainWindow(
             hint = ""
             if task_label == "Analyze case" or StepId.GENERATE_PLANES in completed_steps:
                 if not self.workspace.planes:
-                    hint = "No planes placed. Open Review & Export → Result completeness."
+                    hint = "No planes placed. Open Review & Export → Quick QC."
                 elif StepId.COMPUTE_PLANE_METRICS in completed_steps:
                     hint = "Check the selected plane in Browser, then open Review & Export → View QC Report."
                 else:

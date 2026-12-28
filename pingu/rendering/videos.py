@@ -261,6 +261,13 @@ def _camera_from_view(poly, view, distance_scale=1.0):
     return _camera_from_scene(poly, azimuth_deg, elevation_deg, distance_scale)
 
 
+def pathline_video_factor(value):
+    """One preserves native timing. Higher values sample within each phase interval."""
+    if not isinstance(value, (int, np.integer)) or not 1 <= value <= 8:
+        raise ValueError("Pathline interpolation must be an integer from 1 to 8")
+    return int(value)
+
+
 def _time_index(frame_idx, n_time, time_repeat=1):
     return (int(frame_idx) // max(int(time_repeat), 1)) % max(int(n_time), 1)
 

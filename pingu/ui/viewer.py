@@ -14,8 +14,8 @@ from pyvista import _vtk
 
 from ..core.models import ObjectKind, parse_indexed_data_key as _parse_indexed_data_key
 from pingu.runtime.resources import ByteLRUCache
-from pingu.algorithms.flow.display import (clip_flow_lines, pathline_display, pathline_color_style,
-                                      pathline_fixed_color, pathline_render_kwargs)
+from pingu.algorithms.flow.display import (clip_flow_lines, sampled_pathline, pathline_color_style,
+                                      pathline_fixed_color, pathline_render_kwargs, pathline_surface)
 from pingu.ui.display.measurement_view import (CONTEXT_OPACITY, GROUP_OPACITY, GroupAppearance,
                                                compact_planes, review_group)
 from pingu.ui.display.plane_materials import CompactPlaneSizing
@@ -128,6 +128,7 @@ class SceneController(ContentRenderingMixin, InteractionRenderingMixin, SceneLay
         self._mesh_cache = ByteLRUCache()
         self.prepare_cycle_task = None
         self._render_cycles = {}
+        self._export_pathline_phase = None
         self._preparing_cycles = False
         self._building_cycle = False
         self._display_mesh_cache = ByteLRUCache(512 * 1024 ** 2)
@@ -1089,6 +1090,17 @@ class SceneController(ContentRenderingMixin, InteractionRenderingMixin, SceneLay
         except Exception:
             pass
 
+    def update_export_pathlines(self, phase):
+        """Render an intermediate movie frame without moving the acquisition timeline."""
+        self._export_pathline_phase = phase
+        try:
+            for obj in self.workspace.scene_objects.values():
+                if obj.visible and obj.dynamic and obj.data_key.startswith("pathline_"):
+                    self._update_dynamic_object(obj)
+            self.request_render()
+        finally:
+            self._export_pathline_phase = None
+
     def rebuild_dynamic(self):
         for obj in self.workspace.scene_objects.values():
             if self._uses_render_cycle(obj):
@@ -1827,6 +1839,8 @@ class SceneController(ContentRenderingMixin, InteractionRenderingMixin, SceneLay
             kw["point_size"] = max(float(obj.point_size), 1.0)
         if obj.kind == ObjectKind.FLOW and use_scalars:
             kw["lighting"] = False
+        if obj.data_key.startswith("pathline_") and "PathlineTaper" in data.point_data:
+            kw.update(pathline_render_kwargs(data))
         if obj.kind == ObjectKind.PLANE:
             kw["style"] = "wireframe"
             kw["lighting"] = False
@@ -1874,6 +1888,23 @@ class SceneController(ContentRenderingMixin, InteractionRenderingMixin, SceneLay
         return (low, high if high > low else low + 1.0)
 
     def _prepared_display(self, obj, data):
+        # Do not retain a full cycle of expanded spheres and tubes for every plane.
+        display = self._prepared_geometry(obj, data)
+        if (self._building_cycle or not obj.data_key.startswith("pathline_")
+                or "PathlineTaper" not in display.point_data):
+            return display
+        if self._export_pathline_phase is not None:
+            return pathline_surface(display, obj.scalars)
+        key = (obj.data_key, id(display), obj.scalars, "particle_surface")
+        cached = self._display_mesh_cache.get(key)
+        if cached is None:
+            cached = pathline_surface(display, obj.scalars)
+            if cached is not display:
+                cached._flow_display_source = display
+                self._display_mesh_cache[key] = cached
+        return cached
+
+    def _prepared_geometry(self, obj, data):
         cycle = self._render_cycles.get(obj.data_key)
         if cycle is not None and cycle[1] is not None:
             frame = cycle[1][self.workspace.current_t]
@@ -2324,6 +2355,13 @@ class SceneController(ContentRenderingMixin, InteractionRenderingMixin, SceneLay
 
     def _build_dataset(self, data_key):
         ws = self.workspace
+        if self._export_pathline_phase is not None and data_key.startswith("pathline_"):
+            index = _parse_indexed_data_key(data_key, "pathline")
+            tracks = ws.pathline_cache.get(index)
+            if tracks:
+                launch, mesh = next(iter(tracks.items()))
+                frame = sampled_pathline(ws, index, launch, mesh, self._export_pathline_phase)
+                return frame if frame is not None and frame.n_points else None
         cycle = self._render_cycles.get(data_key)
         if cycle is not None:
             if cycle[1] is None:
@@ -2798,21 +2836,13 @@ class SceneController(ContentRenderingMixin, InteractionRenderingMixin, SceneLay
             return None
         if "PathlinePhase" not in getattr(full, "point_data", {}):
             return full
-        time_count = max(1, int(ws.time_count()))
-        progress = float((int(t) - launch) % time_count) / float(time_count)
         color = pathline_fixed_color(ws, plane_idx)
         key = (id(full), int(t), launch, p.pathline_display_style, p.pathline_trail_duration_ms,
                p.pathline_display_min_speed_cm_s, float(ws.rr), color, p.pathline_color_mode,
                p.pathline_visible_seed_fraction, p.pathline_trail_length_mm,
                p.pathline_head_style, p.pathline_arrow_length_mm)
         result = self._cached(f"pathline_display_{int(plane_idx)}", key,
-            lambda: pathline_display(full, progress, style=p.pathline_display_style,
-                trail_duration_ms=p.pathline_trail_duration_ms, rr_ms=ws.rr,
-                minimum_cm_s=p.pathline_display_min_speed_cm_s, color=color,
-                direction_color=p.pathline_color_mode == "direction",
-                lifetime_color=p.pathline_color_mode == "lifetime",
-                seed_fraction=p.pathline_visible_seed_fraction, trail_length_mm=p.pathline_trail_length_mm,
-                head_style=p.pathline_head_style, arrow_length_mm=p.pathline_arrow_length_mm))
+            lambda: sampled_pathline(ws, plane_idx, launch, full, t))
         return result if result is not None and result.n_points else None
 
     def trigger_streamlines(self):

@@ -1,0 +1,9 @@
+site_name: PINGU
+docs_dir: docs
+site_dir: site
+exclude_docs: |
+  /**
+  !/index.html
+plugins: []
+hooks:
+  - packaging/docs/build_handbook.py
