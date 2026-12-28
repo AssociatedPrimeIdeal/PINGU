@@ -12,9 +12,9 @@ PINGU segments vessels, extracts centerlines and places measurement planes autom
 
 ## Installation
 
-**Windows** · Download the [Windows x64 package](https://github.com/AssociatedPrimeIdeal/PINGU/releases/latest) with the model included. For a split ZIP, download all parts, `release-manifest.json` and `Join-Portable.ps1`. Run the script to join the parts, then extract the ZIP.
+**Windows** · Download the [Windows x64 package (v0.0.1)](https://github.com/AssociatedPrimeIdeal/PINGU/releases/tag/v0.0.1) with the model included. For a split ZIP, download all parts, `release-manifest.json` and `Join-Portable.ps1`. Run the script to join the parts, then extract the ZIP.
 
-**From source** · Run this command from the project root with Git and Python 3.11 installed.
+**From source (v0.0.2)** · Run this command from the project root with Git and Python 3.11 installed.
 
 ```bash
 python -m pip install -e ".[all]"
