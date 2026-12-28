@@ -1,0 +1,103 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pingu-mri"
+version = "0.0.1"
+description = "Automated processing pipeline for 4D flow MRI with optional Qt GUI."
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+classifiers = ["License :: OSI Approved :: MIT License"]
+dependencies = [
+  "numpy",
+  "psutil>=5.9",
+  "scipy",
+  "pyamg>=5.0,<6",
+  "scikit-image",
+  "networkx",
+  "pyvista",
+  "h5py",
+  "nibabel",
+  "pynrrd>=1.0,<2",
+  "tqdm",
+  "imageio",
+  "Pillow",
+  "PyMaxflow",
+  "joblib>=1.3",
+  "tensorrt-cu13>=10.13,<11; implementation_name == 'cpython' and python_version < '3.14' and ((sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')) or (sys_platform == 'win32' and platform_machine == 'AMD64'))",
+  "onnx>=1.16,<2",
+  "filelock>=3.9",
+  "platformdirs>=3",
+]
+
+[project.optional-dependencies]
+tensorrt = []
+dicom = [
+  "dicom2h5 @ git+https://github.com/AssociatedPrimeIdeal/4DFlow_Dicom2H5.git@046ff16102d9bf58f6ef571ae9992007acf2a57e",
+]
+docs = [
+  "beautifulsoup4>=4.12,<5",
+  "mkdocs-material>=9.5,<10",
+]
+test = [
+  "pytest",
+  "imageio-ffmpeg>=0.6,<1",
+  "PySide6>=6.6,<6.12",
+  "pyqtgraph>=0.13",
+  "pyvistaqt",
+]
+gui = [
+  "PySide6>=6.6,<6.12",
+  "pyqtgraph>=0.13",
+  "pyvistaqt",
+  "matplotlib",
+  "nnunetv2==2.5.2",
+  "nibabel",
+]
+labeler = [
+  "spatiotemporal-labeler @ git+https://github.com/AssociatedPrimeIdeal/SpatioTemporalLabeler.git@162809effe44c2f00ad771423b754b6f8ff0f18b",
+]
+pu = [
+  "pudipflow @ git+https://github.com/AssociatedPrimeIdeal/PUDIP-Flow.git@1b2b97e7344ee25cac3a2dd0c46513650b94d39e",
+  "gustflow @ git+https://github.com/AssociatedPrimeIdeal/GUST-Flow.git@27186507a76cb09c4b4c569c2eddfa307ad72fd6",
+]
+all = [
+  "beautifulsoup4>=4.12,<5",
+  "dicom2h5 @ git+https://github.com/AssociatedPrimeIdeal/4DFlow_Dicom2H5.git@046ff16102d9bf58f6ef571ae9992007acf2a57e",
+  "mkdocs-material>=9.5,<10",
+  "pytest",
+  "imageio-ffmpeg>=0.6,<1",
+  "PySide6>=6.6,<6.12",
+  "pyqtgraph>=0.13",
+  "pyvistaqt",
+  "matplotlib",
+  "nnunetv2==2.5.2",
+  "nibabel",
+  "spatiotemporal-labeler @ git+https://github.com/AssociatedPrimeIdeal/SpatioTemporalLabeler.git@162809effe44c2f00ad771423b754b6f8ff0f18b",
+  "pudipflow @ git+https://github.com/AssociatedPrimeIdeal/PUDIP-Flow.git@1b2b97e7344ee25cac3a2dd0c46513650b94d39e",
+  "gustflow @ git+https://github.com/AssociatedPrimeIdeal/GUST-Flow.git@27186507a76cb09c4b4c569c2eddfa307ad72fd6",
+]
+[project.scripts]
+pingu-run = "pingu.cli:main"
+pingu-gui = "pingu.ui.launcher:main"
+
+[tool.setuptools.packages.find]
+include = ["pingu", "pingu.*"]
+exclude = ["pingu.segmodel", "pingu.segmodel.*"]
+
+[tool.setuptools.data-files]
+"share/pingu/configs" = ["configs/*.json"]
+"share/pingu/configs/plane_plans" = ["configs/plane_plans/*.json"]
+
+[tool.setuptools.package-data]
+pingu = [
+  "reports/assets/*.html",
+  "reports/assets/*.js",
+  "ui/icons/*.svg",
+  "ui/assets/pingu-logo.png",
+  "ui/assets/orientation/*.vtp",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

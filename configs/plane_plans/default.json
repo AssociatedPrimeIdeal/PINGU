@@ -1,0 +1,986 @@
+{
+  "label_rules": {
+    "AAO": {
+      "plane_mode": "landmark",
+      "plane_count": 3,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "lowest_fh_endpoint",
+          "position": "fractions",
+          "fractions": [
+            0.3,
+            0.5,
+            0.7
+          ],
+          "query": {
+            "kind": "interval"
+          },
+          "trace_anchor": "label_branch"
+        }
+      ]
+    },
+    "MPA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "position": "fractions",
+          "fractions": [
+            0.3
+          ],
+          "query": {
+            "kind": "connected_trunk",
+            "references": [
+              "LPA",
+              "RPA"
+            ],
+            "patterns": [
+              [
+                {
+                  "roles": [
+                    {
+                      "labels": [
+                        "MPA"
+                      ],
+                      "direction": "in"
+                    },
+                    {
+                      "labels": [
+                        "LPA"
+                      ],
+                      "direction": "out"
+                    },
+                    {
+                      "labels": [
+                        "RPA"
+                      ],
+                      "direction": "out"
+                    }
+                  ],
+                  "arm": 0,
+                  "evidence": "mpa_pa_split"
+                }
+              ]
+            ]
+          },
+          "trace_anchor": "mpa_connected_trunk"
+        }
+      ]
+    },
+    "ARCH": {
+      "plane_mode": "landmark",
+      "plane_count": 0,
+      "placements": [
+        {
+          "path_selection": "longest",
+          "position": "near",
+          "offset_mm": 5.0,
+          "query": {
+            "kind": "connection",
+            "references": [
+              "AAO",
+              "DAO"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "DAO": {
+      "plane_mode": "landmark",
+      "plane_count": 3,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.1,
+            0.3,
+            0.5
+          ],
+          "inlet_selection": "highest_fh",
+          "query": {
+            "kind": "endpoint",
+            "direction": "in"
+          },
+          "trace_anchor": "flow_inlet_branch"
+        }
+      ]
+    },
+    "RPA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "path_selection": "unique",
+          "position": "fixed_spacing",
+          "connection_fallback": "flow_endpoint",
+          "query": {
+            "kind": "connection",
+            "references": [
+              "MPA"
+            ]
+          },
+          "trace_anchor": "label_reference_branch",
+          "count": 1,
+          "spacing_mm": 8.0
+        }
+      ]
+    },
+    "LPA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "path_selection": "unique",
+          "position": "fixed_spacing",
+          "connection_fallback": "flow_endpoint",
+          "query": {
+            "kind": "connection",
+            "references": [
+              "MPA"
+            ]
+          },
+          "trace_anchor": "label_reference_branch",
+          "count": 1,
+          "spacing_mm": 8.0
+        }
+      ]
+    },
+    "HA": {
+      "plane_mode": "landmark",
+      "plane_count": 0,
+      "placements": [
+        {
+          "path_selection": "longest",
+          "position": "near",
+          "offset_mm": 5.0,
+          "query": {
+            "kind": "connection",
+            "references": [
+              "AAO",
+              "ARCH",
+              "DAO"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "SMA": {
+      "plane_mode": "landmark",
+      "plane_count": 0,
+      "placements": [
+        {
+          "path_selection": "longest",
+          "position": "near",
+          "offset_mm": 5.0,
+          "query": {
+            "kind": "connection",
+            "references": [
+              "AAO",
+              "ARCH",
+              "DAO"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "LRA": {
+      "plane_mode": "landmark",
+      "plane_count": 3,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "path_selection": "all",
+          "position": "fractions",
+          "fractions": [
+            0.2,
+            0.3,
+            0.4
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "AAO",
+              "ARCH",
+              "DAO"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "RRA": {
+      "plane_mode": "landmark",
+      "plane_count": 3,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "path_selection": "all",
+          "position": "fractions",
+          "fractions": [
+            0.2,
+            0.3,
+            0.4
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "AAO",
+              "ARCH",
+              "DAO"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "PV": {
+      "plane_mode": "landmark",
+      "plane_count": 3,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "position": "fractions",
+          "fractions": [
+            0.2,
+            0.5,
+            0.8
+          ],
+          "query": {
+            "kind": "confluence",
+            "trunk": "PV",
+            "inlets": [
+              "SMV",
+              "SV"
+            ],
+            "part": "trunk"
+          },
+          "trace_anchor": "portal_common_trunk"
+        }
+      ]
+    },
+    "SMV": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "position": "near",
+          "offset_mm": 8.0,
+          "query": {
+            "kind": "confluence",
+            "trunk": "PV",
+            "inlets": [
+              "SMV",
+              "SV"
+            ],
+            "part": "inlet"
+          },
+          "trace_anchor": "portal_inlet"
+        }
+      ]
+    },
+    "SV": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "position": "near",
+          "offset_mm": 8.0,
+          "query": {
+            "kind": "confluence",
+            "trunk": "PV",
+            "inlets": [
+              "SMV",
+              "SV"
+            ],
+            "part": "inlet"
+          },
+          "trace_anchor": "portal_inlet"
+        }
+      ]
+    },
+    "LVA": {
+      "plane_mode": "landmark",
+      "plane_count": 2,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.4,
+            0.6
+          ],
+          "inlet_selection": "lowest_z",
+          "query": {
+            "kind": "endpoint",
+            "direction": "in"
+          },
+          "trace_anchor": "flow_inlet_branch"
+        }
+      ]
+    },
+    "RVA": {
+      "plane_mode": "landmark",
+      "plane_count": 2,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.4,
+            0.6
+          ],
+          "inlet_selection": "lowest_z",
+          "query": {
+            "kind": "endpoint",
+            "direction": "in"
+          },
+          "trace_anchor": "flow_inlet_branch"
+        }
+      ]
+    },
+    "RICA": {
+      "plane_mode": "landmark",
+      "plane_count": 2,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.4,
+            0.6
+          ],
+          "inlet_selection": "lowest_z",
+          "query": {
+            "kind": "endpoint",
+            "direction": "in"
+          },
+          "trace_anchor": "flow_inlet_branch"
+        }
+      ]
+    },
+    "BA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "longest_fh_span",
+          "position": "fractions",
+          "fractions": [0.5],
+          "query": {
+            "kind": "interval"
+          },
+          "trace_anchor": "label_branch"
+        }
+      ]
+    },
+    "LTS": {
+      "plane_mode": "landmark",
+      "plane_count": 0,
+      "placements": [
+        {
+          "path_selection": "longest",
+          "position": "fractions",
+          "fractions": [
+            0.1
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "SSS",
+              "StrS"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "SSS": {
+      "plane_mode": "landmark",
+      "plane_count": 0,
+      "placements": [
+        {
+          "path_selection": "longest",
+          "position": "fractions",
+          "fractions": [
+            0.1
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "LTS",
+              "RTS",
+              "StrS",
+              "LVenousOutflow",
+              "RVenousOutflow"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "RTS": {
+      "plane_mode": "landmark",
+      "plane_count": 0,
+      "placements": [
+        {
+          "path_selection": "longest",
+          "position": "fractions",
+          "fractions": [
+            0.1
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "SSS",
+              "StrS"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "StrS": {
+      "plane_mode": "landmark",
+      "plane_count": 0,
+      "placements": [
+        {
+          "path_selection": "longest",
+          "position": "fractions",
+          "fractions": [
+            0.1
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "LTS",
+              "RTS",
+              "SSS",
+              "LVenousOutflow",
+              "RVenousOutflow"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "LPCA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "position": "fractions",
+          "fractions": [
+            0.1
+          ],
+          "connection_fallback": "flow_endpoint",
+          "query": {
+            "kind": "connection",
+            "references": ["BA"],
+            "proximal": {
+              "min_length_voxels": 2,
+              "rank": "anterior",
+              "reference_origin": "lowest_fh",
+              "fallback_references": ["LICA", "LCarotid"],
+              "inlet_rank": "x_high"
+            }
+          }
+        }
+      ],
+      "topology": "whole_group"
+    },
+    "RPCA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "position": "fractions",
+          "fractions": [
+            0.1
+          ],
+          "connection_fallback": "flow_endpoint",
+          "query": {
+            "kind": "connection",
+            "references": ["BA"],
+            "proximal": {
+              "min_length_voxels": 2,
+              "rank": "anterior",
+              "reference_origin": "lowest_fh",
+              "fallback_references": ["RICA"],
+              "inlet_rank": "x_low"
+            }
+          }
+        }
+      ],
+      "topology": "whole_group"
+    },
+    "LMCA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.2
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "LICA",
+              "LCarotid"
+            ],
+            "patterns": [
+              [
+                {
+                  "roles": [
+                    {
+                      "labels": [
+                        "LICA",
+                        "LCarotid"
+                      ],
+                      "direction": "in"
+                    },
+                    {
+                      "labels": [
+                        "LMCA"
+                      ],
+                      "direction": "out"
+                    },
+                    {
+                      "labels": [
+                        "ACA"
+                      ],
+                      "direction": "out"
+                    }
+                  ],
+                  "arm": 1,
+                  "reference_role": 0,
+                  "evidence": "ica_mca_mixed_junction_exit"
+                },
+                {
+                  "roles": [
+                    {
+                      "labels": [
+                        "LICA",
+                        "LCarotid"
+                      ],
+                      "direction": "in"
+                    },
+                    {
+                      "labels": [
+                        "LMCA"
+                      ],
+                      "direction": "out"
+                    },
+                    {
+                      "labels": [
+                        "LPCA"
+                      ],
+                      "direction": "out"
+                    }
+                  ],
+                  "arm": 1,
+                  "reference_role": 0,
+                  "evidence": "ica_mca_mixed_junction_exit"
+                }
+              ]
+            ],
+            "connection_policy": "prefer_junction",
+            "proximal": {"min_length_voxels": 2}
+          },
+          "trace_anchor": "mca_ica_exit"
+        }
+      ]
+    },
+    "RMCA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.2
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "RICA"
+            ],
+            "patterns": [
+              [
+                {
+                  "roles": [
+                    {
+                      "labels": [
+                        "RICA"
+                      ],
+                      "direction": "in"
+                    },
+                    {
+                      "labels": [
+                        "RMCA"
+                      ],
+                      "direction": "out"
+                    },
+                    {
+                      "labels": [
+                        "ACA"
+                      ],
+                      "direction": "out"
+                    }
+                  ],
+                  "arm": 1,
+                  "reference_role": 0,
+                  "evidence": "ica_mca_mixed_junction_exit"
+                },
+                {
+                  "roles": [
+                    {
+                      "labels": [
+                        "RICA"
+                      ],
+                      "direction": "in"
+                    },
+                    {
+                      "labels": [
+                        "RMCA"
+                      ],
+                      "direction": "out"
+                    },
+                    {
+                      "labels": [
+                        "RPCA"
+                      ],
+                      "direction": "out"
+                    }
+                  ],
+                  "arm": 1,
+                  "reference_role": 0,
+                  "evidence": "ica_mca_mixed_junction_exit"
+                }
+              ]
+            ],
+            "connection_policy": "prefer_junction",
+            "proximal": {"min_length_voxels": 2}
+          },
+          "trace_anchor": "mca_ica_exit"
+        }
+      ]
+    },
+    "ACA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "connection_fallback": "flow_endpoint",
+          "path_selection": "all",
+          "position": "fractions",
+          "fractions": [
+            0.1
+          ],
+          "query": {
+            "kind": "connection",
+            "references": [
+              "LMCA",
+              "RMCA",
+              "LICA",
+              "RICA",
+              "LCarotid"
+            ],
+            "patterns": [
+              [
+                {
+                  "roles": [
+                    {
+                      "labels": [
+                        "LICA",
+                        "LCarotid"
+                      ],
+                      "direction": "in"
+                    },
+                    {
+                      "labels": [
+                        "LMCA"
+                      ],
+                      "direction": "out"
+                    },
+                    {
+                      "labels": [
+                        "ACA"
+                      ],
+                      "direction": "out"
+                    }
+                  ],
+                  "arm": 2,
+                  "reference_role": 0,
+                  "evidence": "ica_aca_junction_exit"
+                }
+              ],
+              [
+                {
+                  "roles": [
+                    {
+                      "labels": [
+                        "RICA"
+                      ],
+                      "direction": "in"
+                    },
+                    {
+                      "labels": [
+                        "RMCA"
+                      ],
+                      "direction": "out"
+                    },
+                    {
+                      "labels": [
+                        "ACA"
+                      ],
+                      "direction": "out"
+                    }
+                  ],
+                  "arm": 2,
+                  "reference_role": 0,
+                  "evidence": "ica_aca_junction_exit"
+                }
+              ]
+            ],
+            "connection_policy": "merge"
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "BCT": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "reference_labels": [
+            "AAO",
+            "ARCH"
+          ],
+          "connection_fallback": "flow_endpoint",
+          "path_selection": "unique",
+          "inlet_selection": "lowest_z",
+          "position": "near",
+          "offset_mm": 5.0,
+          "query": {
+            "kind": "connection",
+            "references": [
+              "AAO",
+              "ARCH"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "LCarotid": {
+      "plane_mode": "landmark",
+      "plane_count": 2,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.4,
+            0.6
+          ],
+          "inlet_selection": "lowest_z",
+          "query": {
+            "kind": "endpoint",
+            "direction": "in"
+          },
+          "trace_anchor": "flow_inlet_branch"
+        }
+      ],
+      "when_labels_present": {
+        "labels": [
+          "AAO",
+          "ARCH"
+        ],
+        "plane_count": 1,
+        "placements": [
+          {
+            "reference_labels": [
+              "AAO",
+              "ARCH"
+            ],
+            "connection_fallback": "flow_endpoint",
+            "path_selection": "unique",
+            "inlet_selection": "lowest_z",
+            "position": "near",
+            "offset_mm": 5.0,
+            "query": {
+              "kind": "connection",
+              "references": [
+                "AAO",
+                "ARCH"
+              ]
+            },
+            "trace_anchor": "label_reference_branch"
+          }
+        ]
+      }
+    },
+    "LSA": {
+      "plane_mode": "landmark",
+      "plane_count": 1,
+      "placements": [
+        {
+          "reference_labels": [
+            "AAO",
+            "ARCH"
+          ],
+          "connection_fallback": "flow_endpoint",
+          "path_selection": "unique",
+          "inlet_selection": "lowest_z",
+          "position": "near",
+          "offset_mm": 5.0,
+          "query": {
+            "kind": "connection",
+            "references": [
+              "AAO",
+              "ARCH"
+            ]
+          },
+          "trace_anchor": "label_reference_branch"
+        }
+      ]
+    },
+    "LVenousOutflow": {
+      "plane_mode": "landmark",
+      "plane_count": 2,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.4,
+            0.6
+          ],
+          "fraction_reference": "flow_end",
+          "outlet_selection": "lowest_z",
+          "query": {
+            "kind": "endpoint",
+            "direction": "out"
+          },
+          "trace_anchor": "flow_outlet_branch"
+        }
+      ]
+    },
+    "RVenousOutflow": {
+      "plane_mode": "landmark",
+      "plane_count": 2,
+      "placements": [
+        {
+          "scope": "label",
+          "path_selection": "unique",
+          "position": "fractions",
+          "fractions": [
+            0.4,
+            0.6
+          ],
+          "fraction_reference": "flow_end",
+          "outlet_selection": "lowest_z",
+          "query": {
+            "kind": "endpoint",
+            "direction": "out"
+          },
+          "trace_anchor": "flow_outlet_branch"
+        }
+      ]
+    }
+  },
+  "legacy_templates": {
+    "LICA": [
+      {
+        "anchor": "flow_inlet_branch",
+        "scope": "label",
+        "path_selection": "unique",
+        "position": "fractions",
+        "fractions": [
+          0.2,
+          0.4
+        ],
+        "inlet_selection": "lowest_z"
+      }
+    ],
+    "LIJV": [
+      {
+        "anchor": "label_branch",
+        "scope": "label",
+        "path_selection": "longest",
+        "position": "fractions",
+        "fractions": [
+          0.2,
+          0.4
+        ]
+      }
+    ],
+    "RIJV": [
+      {
+        "anchor": "label_branch",
+        "scope": "label",
+        "path_selection": "longest",
+        "position": "fractions",
+        "fractions": [
+          0.2,
+          0.4
+        ]
+      }
+    ],
+    "RBCT": [
+      {
+        "anchor": "label_reference_branch",
+        "path_selection": "unique",
+        "position": "near",
+        "offset_mm": 10.0,
+        "inlet_selection": "lowest_z"
+      }
+    ],
+    "CCA": [
+      {
+        "anchor": "label_reference_branch",
+        "path_selection": "unique",
+        "position": "near",
+        "offset_mm": 10.0,
+        "inlet_selection": "lowest_z"
+      }
+    ],
+    "LBCT": [
+      {
+        "anchor": "label_reference_branch",
+        "path_selection": "unique",
+        "position": "near",
+        "offset_mm": 10.0
+      }
+    ],
+    "*": [
+      {
+        "anchor": "label_reference_branch",
+        "path_selection": "longest",
+        "position": "near",
+        "offset_mm": 5.0
+      }
+    ]
+  }
+}

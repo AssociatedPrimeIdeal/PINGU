@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+      - dev
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/dev' }}
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    env:
+      PIP_NO_CACHE_DIR: "1"
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        python-version:
+          - "3.11"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Set up headless rendering
+        uses: pyvista/setup-headless-display-action@c103a2ff45650d38cb71684b5dc6cdfeb9442c79
+        with:
+          qt: true
+          install-mesa3d-offscreen: true
+
+      - name: Upgrade pip
+        run: python -m pip install --upgrade pip
+
+      - name: Install CPU test dependencies
+        run: |
+          python - <<'PY' > "$RUNNER_TEMP/pingu-cpu.txt"
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path("pyproject.toml").read_text())["project"]
+          extras = project["optional-dependencies"]
+          for spec in project["dependencies"] + extras["test"] + extras["dicom"]:
+              if not spec.startswith("tensorrt-cu13"):
+                  print(spec)
+          PY
+          python -m pip install -c packaging/windows/constraints.txt -r "$RUNNER_TEMP/pingu-cpu.txt" SimpleITK
+          python -m pip install --no-deps -e .
+
+      - name: Install CPU PyTorch for joint engine tests
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.13.0
+
+      - name: Run retained regression suite
+        env:
+          PINGU_FULL_PHANTOMS: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          PYVISTA_OFF_SCREEN: "true"
+          PYTHONUTF8: "1"
+          QT_QPA_PLATFORM: "offscreen"
+          VTK_DEFAULT_OPENGL_WINDOW: ${{ runner.os == 'Linux' && 'vtkEGLRenderWindow' || 'vtkOSOpenGLRenderWindow' }}
+        run: python -m pytest tests/test_smoke_phantoms.py tests/test_pressure_gradient_phantom.py -v --tb=short -ra
+
+  windows-release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev' && vars.PINGU_JOINT_MODEL_ARCHIVE_URL != ''
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/windows-portable.yml
+    with:
+      publish: true

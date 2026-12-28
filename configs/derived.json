@@ -1,0 +1,17 @@
+{
+  "spatial_gradient": {
+    "method": "masked_fd",
+    "center_order": 2,
+    "boundary_order": 2,
+    "wls_radius": 1,
+    "wls_degree": 1,
+    "wls_weight_power": 2.0,
+    "gauss_min_cells": 1
+  },
+  "dissipation": {
+    "region": "all",
+    "boundary": "exclude",
+    "weight": "binary",
+    "neighbors": 24
+  }
+}

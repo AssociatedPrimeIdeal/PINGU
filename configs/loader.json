@@ -1,0 +1,25 @@
+{
+  "background_phase_correction": {
+    "enabled": false,
+    "method": "wrls_arto",
+    "corr_fit_order": 3,
+    "threshold": 0.2,
+    "wrls_lambda": 5.0,
+    "wrls_magnitude_threshold": 0.10,
+    "wrls_mid_fov_fraction": 0.5,
+    "wrls_mid_slice_fraction": 0.65,
+    "wrls_arto_iterations": 4,
+    "wrls_tau": 3.0,
+    "wrls_delta": 2.0,
+    "wrls_central_probability": 0.5,
+    "wrls_fista_iterations": 5000,
+    "wrls_gmm_iterations": 1000,
+    "dual_venc_method": "sdv",
+    "dual_venc_temporal_difference": false,
+    "force_recompute": false,
+    "write_cache": true
+  },
+  "dicom_backend": "dicom2h5",
+  "dicom_h5_dir": "",
+  "ignore_embedded_segmentation": false
+}

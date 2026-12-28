@@ -1,0 +1,23 @@
+{
+  "visible": true,
+  "surface_grid_3d": "native",
+  "opacity": 0.35,
+  "active_label": 1,
+  "editing_enabled": false,
+  "tool": "brush",
+  "brush_radius": 3,
+  "edit_all_timepoints": true,
+  "transient_island_mode": "3d",
+  "transient_island_max_volume_mm3": 200.0,
+  "cleanup_4d_components": false,
+  "cleanup_4d_mode": "absolute",
+  "cleanup_4d_min_volume_mm3": 200.0,
+  "mode": "input",
+  "input_source": "original",
+  "import_path": "",
+  "auto_device": "auto",
+  "joint_inference_engine": "tensorrt-fp16",
+  "joint_input_buffer": "double",
+  "force_recompute_auto_cache": false,
+  "write_auto_cache": true
+}

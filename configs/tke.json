@@ -1,0 +1,48 @@
+{
+  "render": {
+    "cmap": "plasma",
+    "opacity": 1.0,
+    "clim": [
+      0.0,
+      100.0
+    ],
+    "show_scalar_bar": true,
+    "volume": {
+      "opacity_points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          0.0
+        ],
+        [
+          0.2,
+          0.015
+        ],
+        [
+          0.45,
+          0.08
+        ],
+        [
+          0.7,
+          0.25
+        ],
+        [
+          1.0,
+          0.65
+        ]
+      ],
+      "shade": false,
+      "blending": "composite",
+      "interpolation": "linear",
+      "opacity_unit_distance_scale": 1.0
+    },
+    "color_gamma": 0.55,
+    "mode": "surface"
+  },
+  "source": "auto",
+  "noise_sigma": 0.0,
+  "estimator": "auto"
+}

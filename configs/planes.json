@@ -1,0 +1,74 @@
+{
+  "positions_file": "",
+  "import_mode": "world",
+  "plane_mode": "by_label",
+  "label_rules_file": "plane_plans/default.json",
+  "plane_count": 3,
+  "cross_section_distance": 5.0,
+  "start_distance": 0.0,
+  "end_distance": 0.0,
+  "anchor": "center",
+  "anchor_offset_mm": 5.0,
+  "direction": "both",
+  "spacing_mode": "fraction",
+  "spacing_ratio": 0.25,
+  "segmentation_filter": true,
+  "fov_boundary_filter": true,
+  "fov_boundary_max_fraction": 0.25,
+  "smoothing_window": 15,
+  "smoothing_polyorder": 2,
+  "inter_time": 10,
+  "render": {
+    "plane_size_mm": 24.0,
+    "outline_style": "ring",
+    "material": "glass",
+    "fit_lumen": false,
+    "show_inner_contour": false,
+    "inner_content": "material",
+    "selected_only": false,
+    "default": {
+      "plane_color": "yellow",
+      "plane_opacity": 0.75
+    },
+    "groups": {
+      "single_label": {
+        "plane_color": "#75acb2",
+        "plane_opacity": 0.75
+      },
+      "aorta_systemic_branches": {
+        "plane_color": "#ffd43b",
+        "plane_opacity": 0.75
+      },
+      "pulmonary_arteries": {
+        "plane_color": "#a5d8ff",
+        "plane_opacity": 0.75
+      },
+      "portal_splenic_venous": {
+        "plane_color": "#b2f2bb",
+        "plane_opacity": 0.75
+      },
+      "intracranial_anterior_arteries": {
+        "plane_color": "#e599f7",
+        "plane_opacity": 0.75
+      },
+      "vertebrobasilar_arteries": {
+        "plane_color": "#d0bfff",
+        "plane_opacity": 0.75
+      },
+      "intracranial_veins": {
+        "plane_color": "#99e9f2",
+        "plane_opacity": 0.75
+      },
+      "jugular_veins": {
+        "plane_color": "#dee2e6",
+        "plane_opacity": 0.75
+      }
+    }
+  },
+  "smoothing_method": "radius_adaptive",
+  "smoothing_radius_factor": 2.0,
+  "smoothing_max_displacement_ratio": 0.15,
+  "smoothing_sample_step_mm": 0.5,
+  "smoothing_radius_sigma_mm": 3.0,
+  "smoothing_backend": "auto"
+}

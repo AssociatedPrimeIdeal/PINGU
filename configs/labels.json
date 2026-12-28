@@ -1,0 +1,176 @@
+{
+  "single_label_group_name": "single_label",
+  "single_label_browser_color": "#8eb6c7",
+  "default_group_browser_color": "#1c7ed6",
+  "label_map": {
+    "background": 0,
+    "AAO": 1,
+    "ARCH": 3,
+    "DAO": 4,
+    "RBCT": 5,
+    "CCA": 6,
+    "LBCT": 7,
+    "MPA": 2,
+    "RPA": 8,
+    "LPA": 9,
+    "HA": 10,
+    "SMA": 11,
+    "LRA": 12,
+    "RRA": 13,
+    "PV": 14,
+    "SMV": 15,
+    "SV": 16,
+    "LICA": 17,
+    "LVA": 18,
+    "RVA": 19,
+    "RICA": 20,
+    "BA": 21,
+    "LTS": 22,
+    "SSS": 23,
+    "RTS": 24,
+    "StrS": 25,
+    "LPCA": 26,
+    "RPCA": 27,
+    "LMCA": 28,
+    "RMCA": 29,
+    "ACA": 30,
+    "LIJV": 31,
+    "RIJV": 32,
+    "BCT": 33,
+    "LCarotid": 34,
+    "LSA": 35,
+    "LVenousOutflow": 36,
+    "RVenousOutflow": 37
+  },
+  "label_groups": {
+    "single_label": {
+      "labels": [],
+      "path_color": "#6bb5cb",
+      "plane_color": "#75acb2"
+    },
+    "aorta_systemic_branches": {
+      "labels": [
+        "AAO",
+        "ARCH",
+        "DAO",
+        "RBCT",
+        "CCA",
+        "LBCT",
+        "BCT",
+        "LCarotid",
+        "LSA",
+        "HA",
+        "SMA",
+        "LRA",
+        "RRA"
+      ],
+      "browser_color": "#c92a2a",
+      "skeleton_color": "#c92a2a",
+      "graph_color": "#e03131",
+      "path_color": "#f76707",
+      "plane_color": "#ffd43b",
+      "preprocess": {
+        "gaussian_enabled": false,
+        "gaussian_sigma": 0.5,
+        "dilation_iters": 0,
+        "erosion_iters": 0,
+        "opening_iters": 0,
+        "closing_iters": 0
+      }
+    },
+    "pulmonary_arteries": {
+      "labels": [
+        "MPA",
+        "RPA",
+        "LPA"
+      ],
+      "browser_color": "#1971c2",
+      "skeleton_color": "#1971c2",
+      "graph_color": "#1c7ed6",
+      "path_color": "#4dabf7",
+      "plane_color": "#a5d8ff",
+      "preprocess": {}
+    },
+    "portal_splenic_venous": {
+      "labels": [
+        "PV",
+        "SMV",
+        "SV"
+      ],
+      "browser_color": "#2b8a3e",
+      "skeleton_color": "#2b8a3e",
+      "graph_color": "#37b24d",
+      "path_color": "#69db7c",
+      "plane_color": "#b2f2bb",
+      "preprocess": {}
+    },
+    "intracranial_anterior_arteries": {
+      "labels": [
+        "LICA",
+        "LCarotid",
+        "RICA",
+        "LMCA",
+        "RMCA",
+        "ACA"
+      ],
+      "merge_contacts": {
+        "vertebrobasilar_arteries": [
+          ["LICA", "LPCA"],
+          ["LCarotid", "LPCA"],
+          ["RICA", "RPCA"],
+          ["LMCA", "LPCA"],
+          ["RMCA", "RPCA"]
+        ]
+      },
+      "browser_color": "#862e9c",
+      "skeleton_color": "#862e9c",
+      "graph_color": "#9c36b5",
+      "path_color": "#be4bdb",
+      "plane_color": "#e599f7",
+      "preprocess": {}
+    },
+    "vertebrobasilar_arteries": {
+      "labels": [
+        "LVA",
+        "RVA",
+        "BA",
+        "LPCA",
+        "RPCA"
+      ],
+      "browser_color": "#5f3dc4",
+      "skeleton_color": "#5f3dc4",
+      "graph_color": "#7048e8",
+      "path_color": "#9775fa",
+      "plane_color": "#d0bfff",
+      "preprocess": {}
+    },
+    "intracranial_veins": {
+      "labels": [
+        "StrS",
+        "RTS",
+        "SSS",
+        "LTS",
+        "LVenousOutflow",
+        "RVenousOutflow"
+      ],
+      "browser_color": "#0b7285",
+      "skeleton_color": "#0b7285",
+      "graph_color": "#1098ad",
+      "path_color": "#3bc9db",
+      "plane_color": "#99e9f2",
+      "preprocess": {}
+    },
+    "jugular_veins": {
+      "labels": [
+        "LIJV",
+        "RIJV"
+      ],
+      "browser_color": "#495057",
+      "skeleton_color": "#495057",
+      "graph_color": "#868e96",
+      "path_color": "#adb5bd",
+      "plane_color": "#dee2e6",
+      "preprocess": {}
+    }
+  }
+}

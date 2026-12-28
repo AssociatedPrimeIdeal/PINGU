@@ -1,0 +1,6 @@
+{
+  "schema_version": 4,
+  "asset": "pingu-joint-v1-inference.zip",
+  "sha256": "41ce766a5c29412a839c5f6a54723831581f1c2b0a805f5b6e6dbbce8827875a",
+  "scope": "v1 joint inference model"
+}

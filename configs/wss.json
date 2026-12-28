@@ -1,0 +1,25 @@
+{
+  "smoothing_iteration": 15,
+  "steps": {
+    "surface": "laplacian",
+    "normal": "mask_gradient",
+    "normal_sigma": 1.0,
+    "sampling": "voxel",
+    "factor": 1.0,
+    "fixed_mm": 1.0,
+    "limit_depth": true,
+    "interpolation": "linear",
+    "derivative": "quadratic_ls",
+    "gradient_sampling": "normalized"
+  },
+  "render": {
+    "cmap": "turbo",
+    "opacity": 1.0,
+    "clim": [
+      0.0,
+      5.0
+    ],
+    "show_scalar_bar": true,
+    "color_gamma": 0.8
+  }
+}

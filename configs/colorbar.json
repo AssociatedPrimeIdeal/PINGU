@@ -1,0 +1,18 @@
+{
+  "show": true,
+  "bar_cfg": {
+    "vertical": false,
+    "position_x": 0.47,
+    "position_y": 0.045,
+    "height": 0.12,
+    "width": 0.48,
+    "title_font_size": 14,
+    "label_font_size": 12,
+    "n_labels": 2,
+    "fmt": "%.0f",
+    "font_family": "arial",
+    "bold": false,
+    "italic": false,
+    "shadow": false
+  }
+}
